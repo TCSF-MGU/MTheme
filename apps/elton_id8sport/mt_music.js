@@ -22,7 +22,6 @@ const SOURCES = { CarPlayMedia: 'CarPlay', ExternalDeviceBtA: 'Bluetooth', Exter
 const FIELDS = ['currentItemMetadata', 'currentItemTime', 'playerState'];
 /** The metadata's keys, as numbers or as the end of a name. */
 const ITEM = { 3: 'title', 5: 'artist', 7: 'album', 9: 'albumArtist', 17: 'file', 32: 'performer' };
-const NAMED = { TITLE: 'title', ARTIST: 'artist', ALBUM: 'album', ALBUM_ARTIST: 'albumArtist', COVER_FILE: 'file', PERFORMER: 'performer' };
 
 const num = (v) => typeof v === 'number' && isFinite(v);
 const words = (v) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240) : '');
@@ -40,13 +39,26 @@ const listOf = (v) => [v, v && v.items, v && v.metadata, v && v.list, v && v.cur
 /** currentItemMetadata: a list of { key, value }. */
 function metadata(v) {
     const o = {};
+    // Shared by all MediaPlayer instances. Only accept a current line, never a lyric sheet.
+    const fields = { TITLE:'title', ARTIST:'artist', ALBUM:'album', ALBUMARTIST:'albumArtist', PERFORMER:'performer', COVERFILE:'file',
+        CURRENTLYRIC:'line', CURRENTLYRICLINE:'line', LYRICLINE:'line', SYNCHRONIZEDLYRICLINE:'line', LYRIC:'line', LYRICS:'line' };
+    function take(key, value) {
+        const name = String(key).toUpperCase().replace(/^.*KEY_/, '').replace(/_/g,'');
+        const k = /^\d+$/.test(name) ? ITEM[Number(name)] : fields[name];
+        if (!k || o[k]) return;
+        if (k === 'line') {
+            const raw = typeof value === 'string' ? value : value && value.stringValue;
+            o.line = typeof raw === 'string' && raw.length <= 120 && !/[\r\n]|\[\d+:\d+/.test(raw) ? words(raw) : '';
+        } else o[k] = inner(value, 0);
+    }
     (listOf(v) || []).forEach((e) => {
-        if (!e || typeof e !== 'object') return;
-        const key = bare(e.key), k = num(key) ? ITEM[key] : NAMED[String(key).toUpperCase().replace(/^.*KEY_/, '')];
-        if (k && !o[k]) o[k] = inner(e.value, 0);
+        if (e && typeof e === 'object') take(bare(e.key), e.value);
+    });
+    [v,v && v.metadata,v && v.currentItemMetadata].forEach(obj=>{
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) Object.keys(obj).forEach(k=>take(k,obj[k]));
     });
     const file = (o.file || '').replace(/^file:\/\/(?=\/)/, '');
-    return { title: o.title || '', artist: o.artist || o.albumArtist || o.performer || '', album: o.album || '', file: file[0] === '/' ? file : '' };
+    return { line: o.line, title: o.title || '', artist: o.artist || o.albumArtist || o.performer || '', album: o.album || '', file: file[0] === '/' ? file : '' };
 }
 /** What a message looks like, without what it says: for the line under BC widgets, when no song can be read. */
 function shape(v) {
@@ -69,7 +81,7 @@ class Player {
     hear(source, field, v) {
         const o = this._src(source), now = this.now();
         if (field === 'currentItemMetadata') { this.heard = this.heard || {}; this.heard[source] = v; }
-        if (field === 'currentItemMetadata') { const m = metadata(v); if (o.meta && (m.title !== o.meta.title || m.artist !== o.meta.artist)) { o.at = 0; o.set = now; o.total = null; } o.meta = m; }
+        if (field === 'currentItemMetadata') { const m = metadata(v); if (m.line !== undefined && !m.title && !m.artist && !m.album && !m.file && o.meta) { o.meta.line = m.line; return; } if (o.meta && (m.title !== o.meta.title || m.artist !== o.meta.artist)) { o.at = 0; o.set = now; o.total = null; } o.meta = m; }
         else if (field === 'currentItemTime') { o.at = span(v && v.elapsed); o.total = span(v && v.total) || null; if (o.total !== null && o.at > o.total) o.at = o.total = null; o.set = now; }
         else if (field === 'playerState') { const on = plays(v); if (on !== o.on) { o.at = this._where(o); o.set = now; o.on = on; if (on) o.since = now; } }
     }
@@ -211,7 +223,9 @@ class Music {
         this._alive();
         const song = this.player.song();
         if (wanted) { this.covers.want(song); this.covers.work(5); }
-        return { song, art: song ? this.covers.art() : null, deaf: !song && !this._answers().length };
+        const display = song && song.line && song.line !== song.title && song.line !== song.artist ?
+            Object.assign({}, song, { title: song.line, artist: [song.title, song.artist].filter(Boolean).join(' · ') }) : song;
+        return { song: display, art: song ? this.covers.art() : null, deaf: !song && !this._answers().length };
     }
     /** The sources that are there, or have said something. */
     _answers() { const h = this.player.heard || {}; return Object.keys(SOURCES).filter((s) => h[s] !== undefined || (this.subs[s] && this.subs[s].available)); }
