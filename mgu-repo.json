@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "elton_id8sport",
+      "kind": "app",
+      "path": "apps/elton_id8sport",
+      "manifest": "app.json",
+      "icon": "icon.png",
+      "title": "MTheme 简体中文实验版 0.16.2",
+      "description": "此版本初步测试中，如果有BUG请自主卸载。中控汉化，仪表音乐区补充中文显示，保留原版仪表字体和动效。请先停止其他仪表主题。基于 markwwd 的 M Track 和 elton1622 的 MTheme。",
+      "mguHmi": [
+        "ID7"
+      ],
+      "requires": {
+        "cluster-render": "0.9.0",
+        "idrive7-renderd": "2.1.7"
+      },
+      "build": {
+        "python": "tools/build_app.py",
+        "args": [
+          "{id}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "kit/runtime",
+          "kit/platform",
+          "kit/tools"
+        ]
+      }
+    }
+  ]
+}

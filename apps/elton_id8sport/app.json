@@ -1,0 +1,1861 @@
+{
+  "id": "elton_id8sport",
+  "title": "MTheme",
+  "description": "Four digital cluster themes for BMW iDrive 7, ID7, ID8, ID8+ and ID8.5: tap the one you want on the cluster, or give each driving mode its own. Based on M Track — full credit to the original author markwwd.",
+  "version": "0.16.2",
+  "vendor": "markwwd",
+  "loggingId": "OAMT",
+  "autostart": true,
+  "iconGlyph": "MT",
+  "texts": {
+    "de": {
+      "title": "MTheme",
+      "description": "Four digital cluster themes for BMW iDrive 7, ID7, ID8, ID8+ and ID8.5: choose which one each driving mode shows. Based on M Track — full credit to the original author markwwd."
+    }
+  },
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs",
+      "statusVehiclePartType": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "_optional": "the driving mode: without it MTheme uses 'When the car sends no driving mode'"
+    },
+    "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
+      "basicList": "rs",
+      "_optional": "Check Control messages: MTheme still gives way to the cluster's own warning locks"
+    },
+    "de.bmw.infotainment.KombiInterface_2": {
+      "newCCMessage": "rs",
+      "ccList": "rs",
+      "_optional": "new Check Control messages"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs",
+      "statusShowTimeDate": "rs",
+      "statusKombiSelection": "rs",
+      "_optional": "fuel, range, the BC values, the cluster's clock and the BC page (they read --)"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s",
+      "_optional": "the outside temperature (reads --)"
+    },
+    "de.bmw.body.Light": {
+      "IndicatorSteeringColumn": "s",
+      "_optional": "the BC button on the stalk (the BC page signal still works)"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "statusDayNightChangeOver": "rs",
+      "_optional": "the car's day / night (Night dimming Auto stays bright)"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "dataDisplayGearbox": "s",
+      "_optional": "S or M next to the gear"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs",
+      "statusTargetTyrePressure": "rs",
+      "_optional": "tyre pressures and temperatures in the left block (read every 10 s)"
+    },
+    "de.bmw.body.DoorsWindowsRoofMirrors": {
+      "CentralLockingSystemAndPanelStatus": "s",
+      "_optional": "an open door in the message bar"
+    }
+  },
+  "signalsToTry": {
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusActualValueTorque2": "s"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the song that plays (title, artist, cover, time) on ID8's music page; nothing is sent to the player",
+      "_instances": "*",
+      "currentItemMetadata": "rs",
+      "currentItemTime": "rs",
+      "playerState": "rs"
+    },
+    "de.bmw.infotainment.navigation.guiding.Guidance": {
+      "_optional": "the street's name in ID8's bottom row",
+      "_instances": "Main_Instance",
+      "currentRoad": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "MTheme",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "全部设置"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "enabled",
+      "label": "仪表主题",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "autoStart",
+      "label": "随车启动",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "pick",
+      "label": "仪表主题选择",
+      "type": "choice",
+      "default": "modes",
+      "options": [
+        [
+          "modes",
+          "跟随驾驶模式"
+        ],
+        [
+          "mtrack",
+          "固定 ID7"
+        ],
+        [
+          "mroad",
+          "固定 ID8"
+        ],
+        [
+          "mplus",
+          "固定 ID8+"
+        ],
+        [
+          "m85",
+          "固定 ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ],
+      "reset": 1
+    },
+    {
+      "key": "followMode",
+      "label": "跟随驾驶模式",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "modeEcoPro",
+      "label": "ECO PRO",
+      "type": "choice",
+      "default": "mroad",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeComfort",
+      "label": "COMFORT",
+      "type": "choice",
+      "default": "mroad",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeComfortPlus",
+      "label": "COMFORT+",
+      "type": "choice",
+      "default": "comfort",
+      "options": [
+        [
+          "comfort",
+          "同舒适模式"
+        ],
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeSport",
+      "label": "SPORT",
+      "type": "choice",
+      "default": "mtrack",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeSportInd",
+      "label": "SPORT INDIVIDUAL",
+      "type": "choice",
+      "default": "mtrack",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeSportPlus",
+      "label": "SPORT+",
+      "type": "choice",
+      "default": "mtrack",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeAdaptive",
+      "label": "ADAPTIVE",
+      "type": "choice",
+      "default": "factory",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "modeFallback",
+      "label": "未收到驾驶模式时",
+      "type": "choice",
+      "default": "factory",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "fixedTheme",
+      "label": "固定主题",
+      "type": "choice",
+      "default": "mtrack",
+      "options": [
+        [
+          "mtrack",
+          "ID7"
+        ],
+        [
+          "mroad",
+          "ID8"
+        ],
+        [
+          "mplus",
+          "ID8+"
+        ],
+        [
+          "m85",
+          "ID8.5"
+        ],
+        [
+          "factory",
+          "原厂仪表"
+        ]
+      ]
+    },
+    {
+      "key": "palette",
+      "label": "配色",
+      "type": "choice",
+      "default": "track",
+      "options": [
+        [
+          "track",
+          "赛道（白黄红）"
+        ],
+        [
+          "silver",
+          "银色"
+        ],
+        [
+          "amber",
+          "琥珀色"
+        ]
+      ]
+    },
+    {
+      "key": "brightness",
+      "label": "亮度",
+      "type": "number",
+      "default": 100,
+      "steps": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "nightDim",
+      "label": "夜间调暗",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "自动感光"
+        ],
+        [
+          "on",
+          "始终开启"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "nightLevel",
+      "label": "夜间亮度",
+      "type": "number",
+      "default": 55,
+      "steps": [
+        30,
+        40,
+        50,
+        55,
+        60,
+        70,
+        80
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "blackLevel",
+      "label": "黑色深度",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        12,
+        16
+      ],
+      "reset": 2
+    },
+    {
+      "key": "revFill",
+      "label": "转速条样式",
+      "type": "choice",
+      "default": "trail",
+      "options": [
+        [
+          "trail",
+          "指针带渐隐轨迹"
+        ],
+        [
+          "full",
+          "填充至指针"
+        ],
+        [
+          "pointer",
+          "仅指针"
+        ]
+      ]
+    },
+    {
+      "key": "frameRate",
+      "label": "转速条帧率",
+      "type": "choice",
+      "default": "30",
+      "reset": 1,
+      "options": [
+        [
+          "60",
+          "每秒 60 帧"
+        ],
+        [
+          "30",
+          "每秒 30 帧"
+        ]
+      ]
+    },
+    {
+      "key": "revFeel",
+      "label": "转速指针响应",
+      "type": "choice",
+      "default": "calm",
+      "options": [
+        [
+          "calm",
+          "平稳"
+        ],
+        [
+          "quick",
+          "快速"
+        ]
+      ]
+    },
+    {
+      "key": "scaleLabels",
+      "label": "刻度数字",
+      "type": "choice",
+      "default": "both",
+      "options": [
+        [
+          "both",
+          "两侧"
+        ],
+        [
+          "left",
+          "左侧"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "modeTag",
+      "label": "底部显示驾驶模式",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "speed2",
+      "label": "第二车速",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "mph",
+          "mph"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "leftBlock",
+      "label": "左侧区域",
+      "type": "choice",
+      "default": "pod",
+      "options": [
+        [
+          "pod",
+          "水温与增压"
+        ],
+        [
+          "tyres",
+          "胎压"
+        ]
+      ]
+    },
+    {
+      "key": "speedCal",
+      "label": "车速校准",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "unit": "%",
+      "labels": {
+        "0": "车辆速度信号"
+      }
+    },
+    {
+      "key": "strip",
+      "label": "底栏（ID7）",
+      "type": "choice",
+      "default": "bmw",
+      "options": [
+        [
+          "mtrack",
+          "主题底栏"
+        ],
+        [
+          "bmw",
+          "原厂底栏"
+        ]
+      ],
+      "reset": 1
+    },
+    {
+      "key": "bar8",
+      "label": "底栏（ID8）",
+      "type": "choice",
+      "default": "mode",
+      "options": [
+        [
+          "mode",
+          "驾驶模式"
+        ],
+        [
+          "street",
+          "街道名称"
+        ],
+        [
+          "plain",
+          "简洁"
+        ],
+        [
+          "bmw",
+          "原厂底栏"
+        ]
+      ]
+    },
+    {
+      "key": "barTag",
+      "label": "底栏第二项（ID8）",
+      "type": "choice",
+      "default": "rwd",
+      "options": [
+        [
+          "rwd",
+          "后驱"
+        ],
+        [
+          "xdrive",
+          "xDRIVE"
+        ],
+        [
+          "awd",
+          "四驱"
+        ],
+        [
+          "none",
+          "留空"
+        ]
+      ]
+    },
+    {
+      "key": "modeTurn",
+      "label": "驾驶模式切换动效",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "streetEnd",
+      "label": "保留原厂街道名末尾（ID8）",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "mMark",
+      "label": "左下角灰色 M 标志（ID8）",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "goodbye",
+      "label": "熄火仅播放原厂动画",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "carSymbols",
+      "label": "透出原厂图标",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "carHold",
+      "label": "显示原厂自动驻车标志",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "carSign",
+      "label": "限速标志",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "signFade",
+      "label": "超速后淡化限速牌（ID8）",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "超过限速"
+        ],
+        [
+          "3",
+          "超速 3 km/h"
+        ],
+        [
+          "5",
+          "超速 5 km/h"
+        ],
+        [
+          "10",
+          "超速 10 km/h"
+        ],
+        [
+          "off",
+          "从不"
+        ]
+      ]
+    },
+    {
+      "key": "limSymbol",
+      "label": "胎压左侧显示限速辅助",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "accLook",
+      "label": "巡航时替换胎压显示",
+      "type": "choice",
+      "default": "moving",
+      "options": [
+        [
+          "moving",
+          "开启动态"
+        ],
+        [
+          "still",
+          "开启静态"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "clock24",
+      "label": "24 小时制",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "tankLitres",
+      "label": "油箱容量",
+      "type": "number",
+      "default": 59,
+      "steps": [
+        40,
+        50,
+        55,
+        59,
+        60,
+        65,
+        68
+      ],
+      "unit": "L"
+    },
+    {
+      "key": "engineProfile",
+      "label": "发动机类型",
+      "type": "choice",
+      "default": "diesel",
+      "options": [
+        [
+          "auto",
+          "车辆自动识别"
+        ],
+        [
+          "diesel",
+          "柴油"
+        ],
+        [
+          "petrol",
+          "汽油"
+        ]
+      ]
+    },
+    {
+      "key": "rpmMax",
+      "label": "转速上限",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "redline",
+      "label": "红线转速",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        3500,
+        4000,
+        4250,
+        4500,
+        4750,
+        5000,
+        5250,
+        5500,
+        6000,
+        6500,
+        7000,
+        7500
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "warnBand",
+      "label": "红线前黄色区域",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        300,
+        500,
+        800,
+        1000,
+        1500
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "coldEngine",
+      "label": "冷机提示",
+      "type": "bool",
+      "default": false,
+      "reset": 2
+    },
+    {
+      "key": "coldLimit",
+      "label": "冷机转速限制",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        2500,
+        2750,
+        3000,
+        3250,
+        3500,
+        4000,
+        4500
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "coldWarmC",
+      "label": "暖机油温",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        60,
+        70,
+        80,
+        90,
+        100
+      ],
+      "unit": "°C",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "shiftLights",
+      "label": "换挡提示灯",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "shiftStart",
+      "label": "首灯转速",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        2000,
+        2500,
+        2800,
+        3000,
+        3200,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "shiftPoint",
+      "label": "换挡转速（全红）",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        3500,
+        3800,
+        4000,
+        4200,
+        4400,
+        4600,
+        5000,
+        5500,
+        6000,
+        6500,
+        7000
+      ],
+      "unit": "rpm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "shiftFlash",
+      "label": "换挡时闪烁",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "gearFlash",
+      "label": "换挡时挡位变红",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "shiftStyle",
+      "label": "换挡灯配色",
+      "type": "choice",
+      "default": "progressive",
+      "options": [
+        [
+          "progressive",
+          "黄到红"
+        ],
+        [
+          "mono",
+          "白色，换挡时变红"
+        ]
+      ]
+    },
+    {
+      "key": "shiftLead",
+      "label": "提前亮灯",
+      "type": "number",
+      "default": 40,
+      "steps": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        120
+      ],
+      "unit": "ms",
+      "labels": {
+        "0": "关闭"
+      }
+    },
+    {
+      "key": "bcMode",
+      "label": "BC 按键功能",
+      "type": "choice",
+      "default": "mtrack",
+      "options": [
+        [
+          "mtrack",
+          "主题 BC 面板"
+        ],
+        [
+          "peek",
+          "短暂显示原厂 BC"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "bcPeekSec",
+      "label": "原厂 BC 显示时长",
+      "type": "number",
+      "default": 10,
+      "steps": [
+        5,
+        8,
+        10,
+        15,
+        20,
+        30
+      ],
+      "unit": "s"
+    },
+    {
+      "key": "bcPage_indiv",
+      "label": "BC 胎压（ID8）或行程（ID7）",
+      "type": "bool",
+      "default": true,
+      "reset": 2
+    },
+    {
+      "key": "bcPage_map",
+      "label": "BC 地图（ID8）",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_music",
+      "label": "BC 音乐",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_car",
+      "label": "BC 车辆概览（ID8）",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "carMotion",
+      "label": "车辆动效（ID8）",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "最流畅"
+        ],
+        [
+          "cluster",
+          "仪表播放"
+        ],
+        [
+          "app",
+          "应用播放"
+        ]
+      ],
+      "reset": 1
+    },
+    {
+      "key": "doorPage",
+      "label": "开门显示概览（ID8）",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_sport",
+      "label": "BC 运动仪表（ID8）",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "powerMax",
+      "label": "功率量程",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        200,
+        250,
+        300,
+        400,
+        500,
+        600,
+        800
+      ],
+      "unit": "CV",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "torqueMax",
+      "label": "扭矩量程",
+      "type": "number",
+      "default": 0,
+      "steps": [
+        0,
+        400,
+        500,
+        600,
+        800
+      ],
+      "unit": "Nm",
+      "labels": {
+        "0": "自动"
+      }
+    },
+    {
+      "key": "bcPage_setup",
+      "label": "BC 车辆设置",
+      "type": "bool",
+      "default": false,
+      "reset": 2
+    },
+    {
+      "key": "bcPage_trip",
+      "label": "BC 平均数据",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_range",
+      "label": "BC 续航与燃油",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_dist",
+      "label": "BC 距离与时间",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_temps",
+      "label": "BC 温度",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "leftTop",
+      "label": "左上数据",
+      "type": "choice",
+      "default": "oil",
+      "options": [
+        [
+          "oil",
+          "机油温度"
+        ],
+        [
+          "coolant",
+          "冷却液温度"
+        ],
+        [
+          "outside",
+          "车外温度"
+        ],
+        [
+          "range",
+          "续航里程"
+        ],
+        [
+          "fuelL",
+          "剩余燃油（升）"
+        ],
+        [
+          "consumption",
+          "平均油耗"
+        ],
+        [
+          "avgSpeed",
+          "平均车速"
+        ],
+        [
+          "tripKm",
+          "行程距离"
+        ],
+        [
+          "tripTime",
+          "行驶时间"
+        ],
+        [
+          "none",
+          "不显示"
+        ]
+      ]
+    },
+    {
+      "key": "leftBottom",
+      "label": "左下数据",
+      "type": "choice",
+      "default": "coolant",
+      "options": [
+        [
+          "oil",
+          "机油温度"
+        ],
+        [
+          "coolant",
+          "冷却液温度"
+        ],
+        [
+          "outside",
+          "车外温度"
+        ],
+        [
+          "range",
+          "续航里程"
+        ],
+        [
+          "fuelL",
+          "剩余燃油（升）"
+        ],
+        [
+          "consumption",
+          "平均油耗"
+        ],
+        [
+          "avgSpeed",
+          "平均车速"
+        ],
+        [
+          "tripKm",
+          "行程距离"
+        ],
+        [
+          "tripTime",
+          "行驶时间"
+        ],
+        [
+          "none",
+          "不显示"
+        ]
+      ]
+    },
+    {
+      "key": "rightTop",
+      "label": "右上数据（BC 关闭时）",
+      "type": "choice",
+      "default": "consumption",
+      "options": [
+        [
+          "oil",
+          "机油温度"
+        ],
+        [
+          "coolant",
+          "冷却液温度"
+        ],
+        [
+          "outside",
+          "车外温度"
+        ],
+        [
+          "range",
+          "续航里程"
+        ],
+        [
+          "fuelL",
+          "剩余燃油（升）"
+        ],
+        [
+          "consumption",
+          "平均油耗"
+        ],
+        [
+          "avgSpeed",
+          "平均车速"
+        ],
+        [
+          "tripKm",
+          "行程距离"
+        ],
+        [
+          "tripTime",
+          "行驶时间"
+        ],
+        [
+          "none",
+          "不显示"
+        ]
+      ]
+    },
+    {
+      "key": "rightBottom",
+      "label": "右下数据（BC 关闭时）",
+      "type": "choice",
+      "default": "avgSpeed",
+      "options": [
+        [
+          "oil",
+          "机油温度"
+        ],
+        [
+          "coolant",
+          "冷却液温度"
+        ],
+        [
+          "outside",
+          "车外温度"
+        ],
+        [
+          "range",
+          "续航里程"
+        ],
+        [
+          "fuelL",
+          "剩余燃油（升）"
+        ],
+        [
+          "consumption",
+          "平均油耗"
+        ],
+        [
+          "avgSpeed",
+          "平均车速"
+        ],
+        [
+          "tripKm",
+          "行程距离"
+        ],
+        [
+          "tripTime",
+          "行驶时间"
+        ],
+        [
+          "none",
+          "不显示"
+        ]
+      ]
+    },
+    {
+      "key": "ccGuard",
+      "label": "车辆检查信息",
+      "type": "choice",
+      "default": "new",
+      "options": [
+        [
+          "new",
+          "新消息显示 15 秒"
+        ],
+        [
+          "active",
+          "有消息时"
+        ]
+      ]
+    },
+    {
+      "key": "doorView",
+      "label": "车门打开时",
+      "type": "choice",
+      "default": "window",
+      "reset": 4,
+      "options": [
+        [
+          "window",
+          "原厂三维车辆（ID7）"
+        ],
+        [
+          "theme",
+          "保留主题"
+        ],
+        [
+          "bmw",
+          "原厂完整画面"
+        ]
+      ]
+    },
+    {
+      "key": "doorSec",
+      "label": "原厂车辆图显示时长",
+      "type": "number",
+      "default": 8,
+      "steps": [
+        3,
+        5,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30
+      ],
+      "unit": "s"
+    },
+    {
+      "key": "msgCut",
+      "label": "为原厂信息让出画面",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "显示期间"
+        ],
+        [
+          "always",
+          "始终留空"
+        ]
+      ]
+    },
+    {
+      "key": "speedTimeout",
+      "label": "车速信号超时",
+      "type": "number",
+      "default": 1000,
+      "steps": [
+        500,
+        750,
+        1000,
+        1500,
+        2000,
+        3000
+      ],
+      "unit": "ms"
+    },
+    {
+      "key": "carSign_7",
+      "label": "限速标志 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "limSymbol_7",
+      "label": "限速辅助 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "accLook_7",
+      "label": "巡航控制 (ID7)",
+      "type": "choice",
+      "default": "moving",
+      "options": [
+        [
+          "moving",
+          "开启动态"
+        ],
+        [
+          "still",
+          "开启静态"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "bcPage_indiv_7",
+      "label": "BC 行程数据 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_music_7",
+      "label": "BC 音乐 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_trip_7",
+      "label": "BC 平均数据 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_range_7",
+      "label": "BC 续航与燃油 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_dist_7",
+      "label": "BC 距离与时间 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_temps_7",
+      "label": "BC 发动机仪表 (ID7)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_setup_7",
+      "label": "BC 车辆设置 (ID7)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "bar8_p",
+      "label": "底栏 (ID8+)",
+      "type": "choice",
+      "default": "mode",
+      "options": [
+        [
+          "mode",
+          "驾驶模式"
+        ],
+        [
+          "street",
+          "街道名称"
+        ],
+        [
+          "plain",
+          "简洁"
+        ],
+        [
+          "bmw",
+          "原厂底栏"
+        ]
+      ]
+    },
+    {
+      "key": "barTag_p",
+      "label": "底栏第二项 (ID8+)",
+      "type": "choice",
+      "default": "rwd",
+      "options": [
+        [
+          "rwd",
+          "后驱"
+        ],
+        [
+          "xdrive",
+          "xDRIVE"
+        ],
+        [
+          "awd",
+          "四驱"
+        ],
+        [
+          "none",
+          "留空"
+        ]
+      ]
+    },
+    {
+      "key": "streetEnd_p",
+      "label": "保留原厂街道名末尾 (ID8+)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "mMark_p",
+      "label": "左下角灰色 M 标志 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "speed2_p",
+      "label": "第二车速 (ID8+)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "mph",
+          "mph"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "carSign_p",
+      "label": "限速标志 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "signFade_p",
+      "label": "超速后淡化限速牌 (ID8+)",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "超过限速"
+        ],
+        [
+          "3",
+          "超速 3 km/h"
+        ],
+        [
+          "5",
+          "超速 5 km/h"
+        ],
+        [
+          "10",
+          "超速 10 km/h"
+        ],
+        [
+          "off",
+          "从不"
+        ]
+      ]
+    },
+    {
+      "key": "limSymbol_p",
+      "label": "限速辅助 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "accLook_p",
+      "label": "巡航控制 (ID8+)",
+      "type": "choice",
+      "default": "moving",
+      "options": [
+        [
+          "moving",
+          "开启动态"
+        ],
+        [
+          "still",
+          "开启静态"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "doorPage_p",
+      "label": "开门显示概览 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_map_p",
+      "label": "BC 地图 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_music_p",
+      "label": "BC 音乐 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_temps_p",
+      "label": "BC 发动机仪表 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_car_p",
+      "label": "BC 车辆概览 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_sport_p",
+      "label": "BC 运动仪表 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_indiv_p",
+      "label": "BC 胎压 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_trip_p",
+      "label": "BC 平均数据 (ID8+)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_range_p",
+      "label": "BC 续航与燃油 (ID8+)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "bcPage_dist_p",
+      "label": "BC 距离与时间 (ID8+)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "bcPage_setup_p",
+      "label": "BC 车辆设置 (ID8+)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "bar8_5",
+      "label": "底栏 (ID8.5)",
+      "type": "choice",
+      "default": "mode",
+      "options": [
+        [
+          "mode",
+          "驾驶模式"
+        ],
+        [
+          "street",
+          "街道名称"
+        ],
+        [
+          "plain",
+          "简洁"
+        ],
+        [
+          "bmw",
+          "原厂底栏"
+        ]
+      ]
+    },
+    {
+      "key": "streetEnd_5",
+      "label": "保留原厂街道名末尾 (ID8.5)",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "carSign_5",
+      "label": "限速标志 (ID8.5)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "signFade_5",
+      "label": "超速后淡化限速牌 (ID8.5)",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "超过限速"
+        ],
+        [
+          "3",
+          "超速 3 km/h"
+        ],
+        [
+          "5",
+          "超速 5 km/h"
+        ],
+        [
+          "10",
+          "超速 10 km/h"
+        ],
+        [
+          "off",
+          "从不"
+        ]
+      ]
+    },
+    {
+      "key": "limSymbol_5",
+      "label": "限速辅助 (ID8.5)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "accLook_5",
+      "label": "巡航控制 (ID8.5)",
+      "type": "choice",
+      "default": "moving",
+      "options": [
+        [
+          "moving",
+          "开启动态"
+        ],
+        [
+          "still",
+          "开启静态"
+        ],
+        [
+          "off",
+          "关闭"
+        ]
+      ]
+    },
+    {
+      "key": "bcPage_map_5",
+      "label": "BC 地图 (ID8.5)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bcPage_music_5",
+      "label": "BC 音乐 (ID8.5)",
+      "type": "bool",
+      "default": true
+    }
+  ],
+  "config": {
+    "target": "panel"
+  }
+}
