@@ -8,7 +8,7 @@
       "manifest": "app.json",
       "icon": "icon.png",
       "title": "MTheme 简体中文实验版 0.16.6",
-      "description": "修复 0.16.5 更新时的 AppManager 磁盘配额超限；保留已装版本升级，不需卸载。地图 1:1，原厂底栏保护，仪表中英文和原厂车型车标可选，G22/F97 车辆模型切换，保留原版仪表字体和动效。请先停止其他仪表主题。基于 markwwd 的 M Track 和 elton1622 的 MTheme。",
+      "description": "修复 0.16.5 更新时的 AppManager 磁盘配额超限；保留已装版本升级，不需卸载。优化 WOC 地图分辨率适配（1:1）与转向卡位置调整，原厂底栏保护，仪表中英文和原厂车型车标可选，G22/F97 车辆模型切换，保留原版仪表字体和动效。请先停止其他仪表主题。基于 markwwd 的 M Track 和 elton1622 的 MTheme。",
       "mguHmi": [
         "ID7"
       ],
