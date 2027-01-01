@@ -36,5 +36,5 @@ console.log('PictureOut actual page: serial texture load, warning state, turn se
 const manifest=require('../apps/elton_id8sport/app.json'),settings=manifest.settings;
 const model=settings.find(x=>x.key==='vehicleModel'),badge=settings.find(x=>x.key==='badgeStyle');
 assert.deepStrictEqual(model.options.map(o=>o[0]),['g22','f97lci']);assert(model.default==='g22');assert(badge.options.some(o=>o[0]==='X3M'));
-assert(manifest.version==='0.16.5');
+assert(manifest.version==='0.16.6');
 console.log('Version, unchanged app ID, G22 default, F97 selectable and native X3 M badge option OK');

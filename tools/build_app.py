@@ -538,7 +538,30 @@ def main(argv):
                 print('%s: the car\'s signals were not settled (%s): built with what earlier versions installed with' % (app_id, e))
             if done:
                 print('%s: %d car signals added, %d left out; %s' % (app_id, done['added'], len(done['rejected']), done['trial']))
-    return subprocess.call([sys.executable, os.path.join(ROOT, 'kit', 'tools', 'build.py')] + argv, cwd=ROOT)
+    rc = subprocess.call([sys.executable, os.path.join(ROOT, 'kit', 'tools', 'build.py')] + argv, cwd=ROOT)
+    if rc:
+        return rc
+    # Validate the actual staged package, not the compressed download size.
+    # The Store builds with this unit's real OAP SDK, so the calculation includes that SDK.
+    for app_id in [a for a in argv if a == 'elton_id8sport']:
+        adir = os.path.join(ROOT, 'apps', app_id)
+        spec = json.load(open(os.path.join(adir, 'app.json'), encoding='utf-8'))
+        stage = os.path.join(ROOT, 'dist', app_id, 'source')
+        pkg = json.load(open(os.path.join(stage, 'package.json'), encoding='utf-8'))
+        quota = pkg['oapAppSettings']['maxDiskUsage']
+        allocated = 0
+        for root, dirs, files in os.walk(stage):
+            allocated += 4096  # approximate directory allocation
+            for name in files:
+                size = os.path.getsize(os.path.join(root, name))
+                allocated += ((size + 4095) // 4096) * 4096
+        reserve = 4 * 1024 * 1024
+        print('%s: unpacked file allocation estimate %d, safety reserve %d, declared maxDiskUsage %d bytes' %
+              (app_id, allocated, reserve, quota))
+        if quota != spec.get('maxDiskUsage') or allocated + reserve > quota:
+            print('%s: package does not fit declared app disk quota with reserve' % app_id, file=sys.stderr)
+            return 1
+    return 0
 
 
 if __name__ == '__main__':
