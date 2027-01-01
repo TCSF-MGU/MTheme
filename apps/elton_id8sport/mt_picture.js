@@ -89,7 +89,8 @@ const PARTS = {
         part('curveL', 'bandL', () => PS.bandCurve('L'), box(170, 66, 600, 578), { road: 'L' }), part('curveR', 'bandR', () => PS.bandCurve('R'), box(1150, 66, 600, 578), { road: 'L' }),
         'song2', 'digits', 'cruise',
         part('lowL', 'low', () => PS.low('L'), box(0, BAR.top, GEAR.x, GEAR.h), { low: true }), 'barNear',
-        part('lowR', 'low', () => PS.low('R'), box(GEAR.x + GEAR.w, BAR.top, C.PANEL.w - GEAR.x - GEAR.w, GEAR.h), { low: true }), 'barSign',
+        part('lowR', 'low', () => PS.low('R'), box(GEAR.x + GEAR.w, BAR.top, C.PANEL.w - GEAR.x - GEAR.w, GEAR.h), { low: true }),
+        'barSign',
     ],
 };
 const THEMES = Object.keys(PARTS);
@@ -186,6 +187,8 @@ class PictureOut extends ClusterOut {
         const px = Back.art.blocks(), rows = Back.FIRST * Back.art.tile, at = Back.art.w * rows;
         this._asset('pics', Back.art.w, rows, px.slice(0, at), 'etc2rgba');
         this._asset('pics2', Back.art.w, Back.art.h - rows, px.slice(at), 'etc2rgba');
+        const badges=require('./mt_badge').models;
+        this._asset('badges',badges.w,badges.h,badges.pixels(),'rgba8');
         this._under('picture');
         this.enabled.picture = true;
         // the phone's map: gone with the connection, or drawn elsewhere again
@@ -195,11 +198,11 @@ class PictureOut extends ClusterOut {
     /** A layer with the picture, over one of its places. */
     _under(name) {
         const r = Object.assign({}, Back.PLACES[name]);
-        if (name === 'footR' && this.tempFit) { r.x = 1544; r.w = C.PANEL.w - r.x; }
         const ref = this._add(name, this.cr.effect({ target: C.PANEL.target, klass: 'content', z: -900, x: r.x, y: r.y, w: r.w, h: r.h, visible: false, fs: Back.shader() }));
         this.cr.uniform(ref, 'u_rect', [r.x, r.y, r.w, r.h]);
         this.cr.bind(ref, 'u_pics', this.refs['asset:pics']);
         this.cr.bind(ref, 'u_pics2', this.refs['asset:pics2']);
+        this.cr.bind(ref, 'u_badges', this.refs['asset:badges']);
         this.enabled[name] = false;
     }
     /** cluster-render's answer about the map (mt_map.js). */
@@ -424,10 +427,6 @@ class PictureOut extends ClusterOut {
         const cr = this.cr, e = q.e;
         // (nothing drawn reaches BMW's bottom row, nor does a part's box)
         const pl = Object.assign({}, e.place), h = e.low ? pl.h : Math.min(pl.h, C.CAR.stripY - pl.y), r = Object.assign({}, e.rect, { h: e.rect.h * h / pl.h }), fs = onSheet(e, e.fs());
-        // Keep clear of the G22 gear bars ending at x=1542. Do not extend the BMW-only row.
-        if (this.tempFit && (e.name === 'barRight' || e.name === 'lowR')) {
-            pl.x = r.x = 1544; pl.w = r.w = C.PANEL.w - pl.x;
-        }
         pl.h = h;
         const off = this.at[e.name] = this._place(e.name); pl.x += off[0]; pl.y += off[1];
         const ref = this._add(e.name, cr.effect({ target: C.PANEL.target, klass: 'content', z: q.z, x: pl.x, y: pl.y, w: pl.w, h: pl.h, visible: false, fs }));
@@ -569,7 +568,7 @@ class PictureOut extends ClusterOut {
         ['picture', 'footL', 'footR'].forEach((name) => {
             const ref = this.refs[name], sent = this.sent[name] || (this.sent[name] = {});
             if (!ref) return;
-            if (name !== 'picture') this.enabled[name] = strip;
+            if (name !== 'picture') this.enabled[name] = strip && !(name === 'footR' && view.show.nativeRight);
             Object.keys(u).forEach((k) => { const v = u[k], was = sent[k]; if (was && was.every((x, i) => Math.abs(x - v[i]) <= 1e-4)) return; sent[k] = v; this.cr.uniform(ref, k, v, k === 'u_win' ? { type: 'vec4' } : undefined); n++; });
         });
         return n;
@@ -659,10 +658,11 @@ class PictureOut extends ClusterOut {
         const word = show_.car === true ? this._word(U.word, view.bright) : null;
         const bare = (show_.map === true && !map.shut) || song.show !== null || ((show_.car === true || show_.sport === true) && map.cover === 1);
         const q = this._texts(Object.assign({}, view.texts, bare ? NO_WAIT : null, bare ? song.texts : null, word, this._moved(cruise.texts))), show = view.show, trip = road && U.road.u_left[0] > 0.5;
-        const sign = U.bg.u_sign[0] > 0.02, on = { sign: sign && show.bar !== true, sign7: sign, barSign: sign && show.bar === true, bar: show.bar === true, barNear: show.bar === true && show.barNear === true, barRight: show.bar === true, cruise: cruise.level > 0, wing: map.cover !== null, car: show.car === true && this.carMode === 'car', doors: show.car === true && this.carMode === 'doors', tyres: !trip, dots: trip && show.map !== true && show.car !== true && show.music !== true && show.sport !== true,
-            cover: map.cover !== null, song2: song.show !== null, gauges: show.bars === true && map.cover === null, lowL: show.bar === true, lowR: show.bar === true,
+        const sign = U.bg.u_sign[0] > 0.02, on = { sign: sign && show.bar !== true, sign7: sign, barSign: sign && show.bar === true, bar: show.bar === true, barNear: show.bar === true && show.barNear === true, barRight: show.bar === true && !show.nativeRight, cruise: cruise.level > 0, wing: map.cover !== null, car: show.car === true && this.carMode === 'car', doors: show.car === true && this.carMode === 'doors', tyres: !trip, dots: trip && show.map !== true && show.car !== true && show.music !== true && show.sport !== true,
+            cover: map.cover !== null, song2: song.show !== null, gauges: show.bars === true && map.cover === null, lowL: show.bar === true, lowR: show.bar === true && !show.nativeRight,
             music: song.show !== null, music7: song.show !== null, sport: show.sport === true && map.cover !== 1, shift: show.shift !== false, lim: show.lim === true, acc: show.acc === true, centre: show.centre !== false };
         V.STRIP_TEXTS.forEach((k) => { on[k] = show.strip !== false && show.bar !== true; });
+        ['barMode','barTemp','barTempUnit'].forEach((k) => { on[k] = !show.nativeRight && show.bar === true; });
         let changed = this.textNew;
         Object.keys(on).forEach((k) => { if (this.enabled[k] !== undefined && this.enabled[k] !== on[k]) { this.enabled[k] = on[k]; changed = true; } });
         if (this.turn && this.turn.openAt === null) this._open(); else if (changed || this.shown) this._visibility();

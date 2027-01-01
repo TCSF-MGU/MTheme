@@ -381,7 +381,7 @@ uniform vec2 u_cold;
 ` + P + `    over(vec3(0.0), in1(p.y - ${f(BAR.top)}));
     /* the fields: blue, brighter at the top */
     float s = p.x + ${f(BAR.slope)} * (p.y - ${f(BAR.top)}), y = p.y - ${f(BAR.top + 1)};
-    if (u_fields > 0.5 && s > ${f(BF[0] - 4)} && s < ${f(BF[3] + 4)} && y > -2.0) {
+    if (u_fields > 0.5 && (u_fields < 1.5 || (s >= ${f(BF[1])} && s <= ${f(BF[2] - BAR.gap)})) && s > ${f(BF[0] - 4)} && s < ${f(BF[3] + 4)} && y > -2.0) {
         float l = ${f(BF[0])}, r = ${f(BF[1] - BAR.gap)};
         if (s > ${f(BF[1] - BAR.gap / 2)}) { l = ${f(BF[1])}; r = ${f(BF[2] - BAR.gap)}; }
         if (s > ${f(BF[2] - BAR.gap / 2)}) { l = ${f(BF[2])}; r = ${f(BF[3])}; }

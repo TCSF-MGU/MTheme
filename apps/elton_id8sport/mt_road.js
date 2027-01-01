@@ -553,7 +553,7 @@ function songPage(m, ctx) {
  * one) or the street, the temperature. The gear is BMW's own, left as it is (C.CAR.gearBlock). Clear of BMW's seat-belt light, which the cluster draws over everything (x 587-626).
  */
 /** The place of the grey M at the bottom left (setting mMark). */
-const MARK = { x: 92, y: 600, w: 118, h: 44 };
+const MARK = { x: 92, y: 600, w: 144, h: 44 };
 const BAR = {
     y: 646, top: 660, h: 52, slope: 0.62, fields: [797, 985, 1096, 1162], gap: 7,
     pump: { x: 330, y: 687 }, sign: { cx: 690, cy: 687, r: 28 }, flake: { x: 1668, y: 687 }, tempEnd: 1862, mid: 994,
@@ -567,7 +567,9 @@ function bar8(input, ctx) {
     show.bar = kind !== 'bmw';
     show.mark = get('mMark') !== false;
     show.badgeStyle = get('badgeStyle') || 'grey';
-    show.barNear = get('streetEnd') !== true;
+    show.nativeRight = input.theme === 'mroad' && get('tempEdge') !== 'stock'; // fix ID8 only; keep other themes' existing temperature readouts
+    show.barNear = !show.nativeRight && get('streetEnd') !== true;
+    if (show.nativeRight && !show.bar) show.strip = false;
     const put = (name, text, o) => { TX[name] = Object.assign({ text, color: white }, o); };
     if (show.bar) {
         const c = Fm.clock(t.clock, get('clock24') !== false), r = num(t.rangeKm) ? Fm.int(t.rangeKm) : Fm.DASH, o = Fm.outside(t.outside), street = kind === 'street' && t.street ? songLine(t.street, 21, 410, 0.2) : null;
@@ -576,16 +578,16 @@ function bar8(input, ctx) {
         put('barRange', r);
         put('barRangeUnit', 'km', { color: soft, px: Math.round(372 + F.width(F.bar, r, 24, 0) + 6) });
         const uw = F.width(F.lbl, '\u00b0C', 17, 0), tw = F.width(F.bar, o, 24, 0), tx = Math.round(BAR.tempEnd - uw - 6 - tw);
-        put('barTemp', o, { px: tx });
-        put('barTempUnit', '\u00b0C', { color: soft, px: Math.round(BAR.tempEnd - uw) });
+        put('barTemp', show.nativeRight ? '' : o, { px: tx });
+        put('barTempUnit', show.nativeRight ? '' : '\u00b0C', { color: soft, px: Math.round(BAR.tempEnd - uw) });
         const fields = kind === 'mode' || (kind === 'street' && !street), q = BAR.fields, mid = (i) => Math.round((q[i] + q[i + 1] - BAR.gap) / 2 - BAR.slope * BAR.h / 2);
         const fit = (s, room, cap) => Math.min(1, Math.floor(room / Math.max(1, F.width(F.lbl, s, cap, 0.4)) * 100) / 100);
         const word = modeWord(input.mode), tag = { rwd: 'RWD', xdrive: 'xDRIVE', awd: '4WD', none: '' }[get('barTag') || 'rwd'] || '';
-        put('barMode', fields ? word : '', { px: mid(0), scale: fit(word, q[1] - q[0] - 48, 19) });
+        put('barMode', fields && !show.nativeRight ? word : '', { px: mid(0), scale: fit(word, q[1] - q[0] - 48, 19) });
         put('barTag', fields ? tag : '', { px: mid(1), scale: fit(tag || ' ', q[2] - q[1] - 46, 19) });
         if (street) put('barStreet', street.text, { px: BAR.mid, scale: street.scale });
         const cold = num(t.outside) && t.outside <= 3 ? 1 : 0;
-        U.bar = { u_bright: [bright], u_fields: [fields ? 1 : 0], u_cold: [cold, tx - 26] };
+        U.bar = { u_bright: [bright], u_fields: [fields ? (show.nativeRight ? (tag ? 2 : 0) : 1) : 0], u_cold: [show.nativeRight ? 0 : cold, tx - 26] };
     }
     // the cruise control, else the limiter: green or orange while it holds, grey while it waits
     const a = input.acc && input.acc.state > 0 ? input.acc : null, l = input.lim && input.lim.state > 0 ? input.lim : null, x = a || l;

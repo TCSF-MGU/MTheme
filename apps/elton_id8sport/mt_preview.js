@@ -248,7 +248,7 @@ function drawId8(cv, x0, y0, k, m) {
     if (!m || !m.view) return;
     const R = m.view.uniforms.road, tx = m.view.texts, page = m.view.show.map ? 'map' : m.view.show.music ? 'music' : m.view.show.car ? 'car' : m.view.show.sport ? 'sport' : R.u_left[0] < 0.5 ? 'indiv' : 'trip', name = page === 'indiv' ? 'id8' : 'id8trip';
     // (the rev band's numerals dim: the one at the pointer comes over them)
-    backdrop(cv, 'back8', name, x0, y0, k, { key: 'numerals', draw: function* (px, W, H, r) { if (r.x) for (let i = 0; i <= 8; i++) draw8(px, W, H, r, wide(numeralAt(i)), [0.36, 0.265, 0.265]); yield; return px; } });
+    backdrop(cv, 'back8', name, x0, y0, k, { key: 'numerals '+m.view.show.badgeStyle+' '+m.view.show.mark, draw: function* (px, W, H, r) { if (!r.x) require('./mt_badge').paint(px,W,H,r,m.view.show.badgeStyle,m.view.show.mark!==false); if (r.x) for (let i = 0; i <= 8; i++) draw8(px, W, H, r, wide(numeralAt(i)), [0.36, 0.265, 0.265]); yield; return px; } });
     // (all images before the first slanted shape: after one the kit's recording for the renderer has them no more)
     // gear and speed
     // (the map's and the song's picture reaches beyond the wing's edge, which is at x 833 here: it lies under the figures, and theirs starts right of it)
@@ -270,9 +270,6 @@ function drawId8(cv, x0, y0, k, m) {
         const X = (y) => b[0] + (612 - y) * 0.567, top = b[2] - b[3] * b[4];
         if (b[4] >= 0 && top < b[1]) q([[X(top) - 7, top], [X(top) + 7, top], [X(b[1]) + 7, b[1]], [X(b[1]) - 7, b[1]]], '#dfe2e5');
     });
-    // the grey M left out
-    if (m.view.show.mark === false) { const M = Road.MARK, r = M.x + M.w, b = M.y + M.h; q([[M.x, M.y], [r, M.y], [r, b], [M.x, b]], '#000000'); }
-    else require('./mt_badge').draw(q, m.view.show.badgeStyle);
     // the cruise control's box
     const C8 = m.view.uniforms.cruise, BX = Road.BAR.box;
     if (C8 && C8.on) {
@@ -286,7 +283,7 @@ function drawId8(cv, x0, y0, k, m) {
     // the bottom row: ID8's own, or BMW's with the texts over it; and the sign
     const own = m.view.show.bar === true, B8 = Road.BAR;
     if (own) {
-        if (m.view.uniforms.bar.u_fields[0]) [0, 1, 2].forEach((i) => {
+        if (m.view.uniforms.bar.u_fields[0]) (m.view.show.nativeRight ? [1] : [0, 1, 2]).forEach((i) => {
             const a = B8.fields[i], b = B8.fields[i + 1] - (i < 2 ? B8.gap : 0), y = B8.top + 1, h = B8.h, at = (u, Y) => [u - B8.slope * (Y - B8.top), Y];
             q([at(a, y), at(b, y), at(b, y + h), at(a, y + h)], '#3a58ba'); q([at(a, y + h / 2), at(b, y + h / 2), at(b, y + h), at(a, y + h)], '#3049a4');
         });
@@ -378,6 +375,7 @@ function plainId8(cv, x0, y0, k, m) {
         if (g[5] >= 0) bar(0, 7, g[3] - g[4] * g[5], g[1], '#e4e7ea');
         g[7].forEach((l, i) => T(l, X(g[8][i]) - 22, g[8][i] + 10, 28, '#8b9396', 'right'));
     });
+    if (m.view.show.mark !== false) require('./mt_badge').draw(q, m.view.show.badgeStyle);
     // the sign, and the bottom row
     sign8(cv, P, T, k, m);
     if (m.view.show.bar === true) V.TEXTS.forEach((spec) => {

@@ -32,7 +32,8 @@ function drawPlus(cv, x0, y0, k, m, H) {
     const dim = m.view.bright, py = [U.bandL.u_py[0], U.bandR.u_py[0]], cap = C.numeral.cap;
     // (all images first: after a slanted shape the kit's recording for the renderer has them no more)
     const page = S.page, map = page === 'map', e = plus ? C.thin : C.inner;
-    H.backdrop(cv, 'back' + name, name, x0, y0, k, { key: (map ? 'map ' : 'numerals ') + dim, draw: function* (px, W, h, r) {
+    H.backdrop(cv, 'back' + name, name, x0, y0, k, { key: (map ? 'map ' : 'numerals ') + dim+' '+S.badgeStyle+' '+S.mark, draw: function* (px, W, h, r) {
+        if(plus && !r.x) require('./mt_badge').paint(px,W,h,r,S.badgeStyle,S.mark!==false);
         // (with the map the plates are not there: black between the bands)
         if (map) for (let y = 0; y < h; y++) { const Y = (y + 0.5) * 720 / h, l = Math.ceil((at(e, Y) + 3) * W / 960); if (Y > C.top + 5 && Y < C.bottom - 8 && l < W) for (let x = r.x ? 0 : l; x < (r.x ? W - l : W); x++) px[(y * W + x) * 4] = px[(y * W + x) * 4 + 1] = px[(y * W + x) * 4 + 2] = 0; }
         const u = r.x ? U.bandR : U.bandL, rows = plus ? C.rows : C.rows[r.x ? 1 : 0];
@@ -95,13 +96,11 @@ function drawPlus(cv, x0, y0, k, m, H) {
         bar(BARS.x0, BARS.x1, '#3c3e48'); if (v) bar(BARS.x0, BARS.x0 + w * v, '#ffffff');
     }
     if (U.gauges && U.gauges.u_kind[0]) { const c = P(922, 276); cv.roundRect(c[0], c[1], 76 * k, 232 * k, 24 * k, '#24407e'); U.gauges.u_wheels.forEach((w, i) => { const a = P(i % 2 ? 1000 : 908, i > 1 ? 448 : 300); cv.fillRect(a[0], a[1], 12 * k, 42 * k, w > 0.5 ? '#5ebe46' : w < -0.5 ? '#fa7e22' : '#828a96'); }); }
-    if (plus && S.mark === false) { const M = Road.MARK; q([[M.x, M.y], [M.x + M.w, M.y], [M.x + M.w, M.y + M.h], [M.x, M.y + M.h]], '#000000'); }
-    else if (plus) require('./mt_badge').draw(q, S.badgeStyle);
 
     /* the bottom row */
     if (S.bar) {
         const B8 = Road.BAR;
-        if (plus && U.bar && U.bar.u_fields[0]) [0, 1, 2].forEach((i) => { const a = B8.fields[i], b = B8.fields[i + 1] - (i < 2 ? B8.gap : 0), y = B8.top + 1, h = B8.h, u = (v, Y) => [v - B8.slope * (Y - B8.top), Y]; q([u(a, y), u(b, y), u(b, y + h), u(a, y + h)], '#3550ae'); });
+        if (plus && U.bar && U.bar.u_fields[0]) (S.nativeRight ? [1] : [0, 1, 2]).forEach((i) => { const a = B8.fields[i], b = B8.fields[i + 1] - (i < 2 ? B8.gap : 0), y = B8.top + 1, h = B8.h, u = (v, Y) => [v - B8.slope * (Y - B8.top), Y]; q([u(a, y), u(b, y), u(b, y + h), u(a, y + h)], '#3550ae'); });
         if (!plus && U.low) {
             const bar = (l, a, b, c) => { const x = l[0] + (l[1] - l[0]) * a, e = l[0] + (l[1] - l[0]) * b; q([[x + 3, LOW.y], [e + 3, LOW.y], [e - 3, LOW.y + LOW.h], [x - 3, LOW.y + LOW.h]], c); };
             bar(LOW.fuel, 0, 1, '#3e4048'); if (U.low.u_val[0] > 0) bar(LOW.fuel, 0, U.low.u_val[0], '#e0e2e8'); bar(LOW.water, 0, 0.42, '#3f58a0'); bar(LOW.water, 0.42, 0.72, '#1e2028'); bar(LOW.water, 0.72, 1, '#a22c28');

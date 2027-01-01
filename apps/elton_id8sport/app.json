@@ -1872,17 +1872,21 @@
     },
     {
       "key": "badgeStyle",
-      "label": "左下角车标样式",
+      "label": "左下角原厂车标",
       "type": "choice",
       "default": "grey",
       "options": [
         [
           "grey",
-          "原版灰色 M"
+          "灰色 M（官方轮廓）"
         ],
         [
           "M",
-          "三色 M"
+          "三色 M（原厂仪表）"
+        ],
+        [
+          "M2",
+          "M2"
         ],
         [
           "M3",
@@ -1901,60 +1905,68 @@
           "M6"
         ],
         [
-          "M7",
-          "M7"
-        ],
-        [
           "M8",
           "M8"
         ],
         [
-          "X1M",
-          "X1M"
-        ],
-        [
-          "X2M",
-          "X2M"
-        ],
-        [
           "X3M",
-          "X3M"
+          "X3 M"
         ],
         [
           "X4M",
-          "X4M"
+          "X4 M"
         ],
         [
           "X5M",
-          "X5M"
+          "X5 M"
         ],
         [
           "X6M",
-          "X6M"
+          "X6 M"
         ],
         [
-          "X7M",
-          "X7M"
+          "M2_CS",
+          "M2 CS"
         ],
         [
-          "XM",
-          "XM"
+          "M3_CS",
+          "M3 CS"
+        ],
+        [
+          "M4_CS",
+          "M4 CS"
+        ],
+        [
+          "M4_CSL",
+          "M4 CSL"
+        ],
+        [
+          "M4_GTS",
+          "M4 GTS"
+        ],
+        [
+          "M5_CS",
+          "M5 CS"
+        ],
+        [
+          "3CSL",
+          "3.0 CSL"
         ]
       ]
     },
     {
       "key": "tempEdge",
-      "label": "右侧温度区（重启主题）",
+      "label": "ID8 底栏模式与温度（原厂保护）",
       "type": "choice",
-      "default": "fit",
+      "default": "native",
       "options": [
         [
-          "fit",
-          "加宽"
+          "native",
+          "原厂完整显示（推荐）"
         ],
         [
           "stock",
-          "原版"
+          "原版自绘布局（对照）"
         ]
       ]
     }

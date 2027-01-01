@@ -76,7 +76,7 @@ float markLow(vec2 p) {
 }
 `, main: `    float my = p.y - (${at});
     if (abs(p.x - ${f(TOP_M.x)}) < 68.0 && abs(my) < 31.0) c = markTop(vec2(p.x - ${f(TOP_M.x)}, my));
-    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : (u_model.x > 0.5 ? modelMark(p) : vec3(0.205, 0.211, 0.219) * markLow(p));
+    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : modelMark(p);
 ` };
 };
 const inside = (k) => { const g = INSIDE[k], c = g.c, d = `(p.y - ${f(c.ey)})`; return `1.0 - min(clamp((q - ${f(c.ex)} - ${f(c.a)} * ${d} - ${f(c.b)} * sqrt(${d} * ${d} + ${f(c.r * c.r)})) * 0.88 - 1.0, 0.0, 1.0), min(clamp(p.y - ${f(g.top)}, 0.0, 1.0), clamp(${f(g.foot)} - p.y, 0.0, 1.0)))`; };
