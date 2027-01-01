@@ -15,7 +15,8 @@ const paths = [
 const x0=65.121,y0=13.391,scale=108/73.999;
 const place = p=>[97+(p[0]-x0)*scale,603+(p[1]-y0)*scale];
 const shapes=paths.map(s=>({color:s.color, pts:s.pts.map(place)}));
-function code(s){return [s==='M'?1:0,Models.models.indexOf(s)+1,0,0];}
+const widths=[80,115,115,113,116,116,116,144,144,144,144,144,144,144,144,144,144,144];
+function code(s){const m=Models.models.indexOf(s);return [s==='M'?1:0,m+1,widths[Math.max(0,m)],0];}
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 function triangles(ps){
     const v=ps.slice(), out=[], sg=Math.sign(v.reduce((a,p,i)=>a+p[0]*v[(i+1)%v.length][1]-p[1]*v[(i+1)%v.length][0],0));
@@ -55,6 +56,17 @@ function paint(px,W,H,r,style,shown) {
     }
     return px;
 }
+function paintTop(px,W,H,r,style,mid,selected) {
+    const m=selected?Math.max(0,Models.models.indexOf(style)):0, w=widths[m], scale=.55, kx=W/r.w,ky=H/r.h,b=data();
+    const x0=Math.max(0,Math.floor((892-r.x)*kx)),x1=Math.min(W,Math.ceil((1028-r.x)*kx)),y0=Math.max(0,Math.floor((mid-31-r.y)*ky)),y1=Math.min(H,Math.ceil((mid+31-r.y)*ky));
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+        const tX=(r.x+(x+.5)/kx-960)/scale+w/2,tY=(r.y+(y+.5)/ky-mid)/scale+Models.tile/2,o=(y*W+x)*4;
+        for(let j=0;j<3;j++)px[o+j]=0;
+        if(tX>=0&&tX<w&&tY>=0&&tY<Models.tile){const i=((m*Models.tile+Math.floor(tY))*Models.w+Math.floor(tX))*4;for(let j=0;j<3;j++)px[o+j]=Math.round(b[i+j]*b[i+3]/255);}
+        px[o+3]=255;
+    }
+    return px;
+}
 const num=n=>Number(n).toFixed(5);
 const vec=p=>'vec2('+p.map(num).join(',')+')';
 const rgb=c=>'vec3('+[1,3,5].map(i=>num(parseInt(c.slice(i,i+2),16)/255)).join(',')+')';
@@ -73,16 +85,22 @@ void badgeEdge(vec2 p, vec2 a, vec2 b, inout float d, inout float inside){
     }
 }
 ${shapes.map(polygon).join('\n')}
+vec3 atlasMark(vec2 t,float idx){
+    vec3 c=vec3(0.0);
+        if(t.x<0.0||t.x>=${num(Models.w)}||t.y<0.0||t.y>=${num(Models.tile)}) return c;
+        vec4 pix=texture2D(u_badges,vec2(clamp(t.x,0.5,${num(Models.w-.5)})/${num(Models.w)},((idx-1.0)*${num(Models.tile)}+clamp(t.y,0.5,${num(Models.tile-.5)}))/${num(Models.h)}));
+        return pix.rgb*pix.a;
+}
+vec3 topBadge(vec2 p,bool selected){
+    float idx=selected?max(1.0,u_model.y):1.0;
+    float width=selected?u_model.z:80.0;
+    return atlasMark(p/0.55+vec2(width/2.0,22.0),idx);
+}
 vec3 modelMark(vec2 p){
     vec3 c=vec3(0.0);
-    if(u_model.y>0.5){
-        vec2 t=(p-vec2(92.0,600.0));
-        if(t.x<0.0||t.x>=${num(Models.w)}||t.y<0.0||t.y>=${num(Models.tile)}) return c;
-        vec4 pix=texture2D(u_badges,vec2(clamp(t.x,0.5,${num(Models.w-.5)})/${num(Models.w)},((u_model.y-1.0)*${num(Models.tile)}+clamp(t.y,0.5,${num(Models.tile-.5)}))/${num(Models.h)}));
-        return pix.rgb*pix.a;
-    }
+    if(u_model.y>0.5) return atlasMark(p-vec2(92.0,600.0),u_model.y);
     ${shapes.map((s,i)=>'c=max(c,mix(vec3(.205,.211,.219),'+rgb(s.color)+',u_model.x)*badgePath'+i+'(p));').join('\n')}
     return c;
 }
 `;
-module.exports={code,draw,paint,shader,shapes,models:Models};
+module.exports={code,draw,paint,paintTop,shader,shapes,models:Models};

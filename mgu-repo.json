@@ -7,8 +7,8 @@
       "path": "apps/elton_id8sport",
       "manifest": "app.json",
       "icon": "icon.png",
-      "title": "MTheme 简体中文实验版 0.16.3",
-      "description": "此版本初步测试中，如果有BUG请自主卸载。地图 1:1，右侧温度区加宽，仪表中英文和车标可选，保留原版仪表字体和动效。请先停止其他仪表主题。基于 markwwd 的 M Track 和 elton1622 的 MTheme。",
+      "title": "MTheme 简体中文实验版 0.16.4",
+      "description": "此版本初步测试中，如果有BUG请自主卸载。地图 1:1，原厂底栏保护，仪表中英文和原厂车型车标可选，保留原版仪表字体和动效。请先停止其他仪表主题。基于 markwwd 的 M Track 和 elton1622 的 MTheme。",
       "mguHmi": [
         "ID7"
       ],

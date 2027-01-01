@@ -93,8 +93,8 @@ const FIG = {
 const SONG = { mplus: { x: 953, y: 300, size: 108, cx: 1007, title: 240, artist: 279, titleCap: 30, artistCap: 21, room: 440 }, m85: { x: 866, y: 226, size: 189, cx: 960, title: 500, artist: 546, titleCap: 30, artistCap: 21, room: 440 } };
 /** The phone's map in each theme (mt_map.js HOST; src_w a multiple of 64). */
 const HOSTS = {
-    mplus: Object.assign({}, HOST, { x: 416, y: 122, w: 1088, h: 480, src_x: 0, src_y: 0, src_w: 1088, src_h: 480, card_x: 730, card_top: 141, card_w: 460 }),
-    m85: Object.assign({}, HOST, { x: 480, y: 116, w: 960, h: 480, src_x: 64, src_y: 0, src_w: 960, src_h: 480, card_x: 730, card_top: 132, card_w: 460 }),
+    mplus: Object.assign({}, HOST, { x: 416, y: 122, w: 1088, h: 480, src_x: 0, src_y: 0, src_w: 1088, src_h: 480, card_x: 960, card_top: 141, card_w: 460 }),
+    m85: Object.assign({}, HOST, { x: 480, y: 116, w: 960, h: 480, src_x: 64, src_y: 0, src_w: 960, src_h: 480, card_x: 960, card_top: 132, card_w: 460 }),
 };
 /** How far the layers that ID8 has too stand from their place there. */
 const PLACES = { mplus: { car: [498, 4], doors: [498, 4], cruise: [-428, 4] }, m85: { cruise: [-772, 30] } };
@@ -215,7 +215,7 @@ function applyView(input, ctx) {
 }
 /** ID8.5's own bottom row: the range over the fuel, the clock, the driving mode in red (or the street), the temperature and the coolant's bar beside BMW's gear. */
 function low85(input, ctx) {
-    const { U, TX, bright, rgba, get, t } = ctx, white = rgba([0.90, 0.91, 0.94], bright), soft = rgba([0.62, 0.64, 0.68], bright);
+    const { U, TX, show, bright, rgba, get, t } = ctx, white = rgba([0.90, 0.91, 0.94], bright), soft = rgba([0.62, 0.64, 0.68], bright);
     const r = num(t.rangeKm) ? Fm.int(t.rangeKm) : Fm.DASH, c = Fm.clock(t.clock, get('clock24') !== false), o = Fm.outside(t.outside), k = 0.86;
     const kind = get('bar8') || 'mode', street = kind === 'street' && t.street, word = kind === 'plain' ? '' : Road.modeWord(input.mode);
     const w = F.width(F.bar, r, 24 * k, 0) + 6 + F.width(F.lbl, 'km', 15, 0), x = (LOW.fuel[0] + LOW.fuel[1]) / 2 - w / 2;
@@ -223,11 +223,11 @@ function low85(input, ctx) {
     TX.barRangeUnit = { text: 'km', color: soft, scale: 0.88, px: Math.round(x + F.width(F.bar, r, 24 * k, 0) + 6), y: 681 };
     TX.barClock = { text: c, color: white, scale: 0.92, px: 366, y: 699 };
     TX.barPeriod = Object.assign({}, TX.barPeriod, { px: Math.round(366 + F.width(F.bar, c, 24 * 0.92, 0) + 6) });
-    TX.barMode = { text: street ? '' : word, color: rgba([0.90, 0.20, 0.16], bright), px: 960, y: 693, scale: 1.05 };
+    TX.barMode = { text: street || show.nativeRight ? '' : word, color: rgba([0.90, 0.20, 0.16], bright), px: 960, y: 693, scale: 1.05 };
     TX.barTag = { text: '', color: soft };
     const tw = F.width(F.bar, o, 24 * 0.92, 0);
-    TX.barTemp = { text: o, color: white, scale: 0.92, px: 1562 };
-    TX.barTempUnit = { text: '\u00b0C', color: soft, px: Math.round(1562 + tw + 6) };
+    TX.barTemp = { text: show.nativeRight ? '' : o, color: white, scale: 0.92, px: 1562 };
+    TX.barTempUnit = { text: show.nativeRight ? '' : '\u00b0C', color: soft, px: Math.round(1562 + tw + 6) };
     const tank = Number(get('tankLitres')) || 59;
     U.low = { u_bright: [bright], u_val: [num(t.fuelL) ? part(t.fuelL, 0, tank) : -1, num(t.coolant) ? part(t.coolant, 50, 130) : -1] };
 }

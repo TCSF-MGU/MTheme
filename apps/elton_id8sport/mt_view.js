@@ -520,6 +520,11 @@ function build(input) {
     BAR_TEXTS.forEach((s) => { TX[s.name] = { text: '', color: stripCol }; });
     show.theme = input.theme === 'mroad' ? 'mroad' : 'mtrack';
     if (Plus.has(input.theme)) Plus.applyView(input, { U, TX, show, bright, pal, rgba, TEXT }); else Road.applyView(input, { U, TX, show, bright, pal, rgba });
+    if (show.theme === 'mtrack') {
+        show.badgeStyle = get('badgeStyle') || 'grey';
+        show.nativeRight = get('tempEdge') !== 'stock';
+        if (show.nativeRight) ['mode', 'temp', 'tempUnit'].forEach((key) => { TX[key].text = ''; });
+    }
     local.apply(TX,U,en);
     return { uniforms: U, texts: TX, show, bright };
 }

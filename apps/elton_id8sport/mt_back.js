@@ -52,30 +52,17 @@ function alpha(u, x, y) {
     return a;
 }
 /**
- * The two M marks, drawn by the shader itself with edges one pixel wide: in the pictures, which have three pixels for the panel's four, they looked out of focus.
+ * The OEM model badges, sampled from the exact factory atlas rather than the baked theme pictures.
  * TOP_M: the coloured one's middle in each picture that has it (px); its strokes' upright edges stand on whole pixels. The grey one is Road.MARK's.
  */
-const TOP_M = { x: 960, y: { id7: 102, id8plus: 80, id85: 58 }, h: 24 }, GREY = { x: [99, 112, 125], y0: 607, y1: 637, w: 10, line: [[141, 636], [157, 609], [163, 609], [163, 634], [177, 609], [181, 609], [181, 636]] };
+const TOP_M = { x: 960, y: { id7: 102, id8plus: 80, id85: 58 } };
 const marks = () => {
-    const at = Art.tiles.map((n, i) => (TOP_M.y[n] ? `u_pic > ${f(i - 0.5)} && u_pic < ${f(i + 0.5)} ? ${f(TOP_M.y[n])} : ` : '')).join('') + '-99.0', L = GREY.line, h = GREY.y1 - GREY.y0, k = Road.SLOPE, n = Math.sqrt(1 + k * k);
+    const at = Art.tiles.map((n, i) => (TOP_M.y[n] ? `u_pic > ${f(i - 0.5)} && u_pic < ${f(i + 0.5)} ? ${f(TOP_M.y[n])} : ` : '')).join('') + '-99.0';
     return { fs: `float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
-/* z: px from the middle. Three leaning stripes, and an M whose left strokes lean as they do */
-vec3 markTop(vec2 z) {
-    float s = z.x + 0.74 * (z.y + 12.0), rows = clamp(12.5 - abs(z.y), 0.0, 1.0), y = (z.y + 12.0) / 24.0;
-    vec3 c = mix(mix(vec3(0.14, 0.66, 0.96), vec3(0.09, 0.23, 0.62), clamp((s + 11.2) * 0.8 + 0.5, 0.0, 1.0)), vec3(0.92, 0.12, 0.16), clamp((s + 2.3) * 0.8 + 0.5, 0.0, 1.0));
-    c = min(c * (0.80 + 0.28 * exp(-pow((y - 0.28) / 0.32, 2.0)) + 0.08 * (1.0 - smoothstep(0.0, 0.18, y))), 1.0) * clamp(0.5 - max(-20.0 - s, s - 6.6) * 0.8, 0.0, 1.0);
-    vec2 lean = clamp(vec2(5.3 - abs(s - 12.7), 5.3 - abs(s - 32.7)) * 0.8 + 0.5, 0.0, 1.0), up = clamp(vec2(5.0 - abs(z.x - 13.5), 5.0 - abs(z.x - 33.5)), 0.0, 1.0);
-    float chrome = mix(0.96, 0.66, smoothstep(0.18, 0.76, y)) + 0.22 * exp(-pow((y - 0.22) / 0.22, 2.0)) + 0.14 * smoothstep(0.76, 1.0, y);
-    return mix(c, min(vec3(0.88, 0.91, 0.96) * chrome, 1.0), max(max(lean.x, lean.y), max(up.x, up.y))) * rows;
-}
 ${require('./mt_badge').shader}
-float markLow(vec2 p) {
-    float s = p.x - ${f(k)} * (${f(GREY.y1)} - p.y), d = min(abs(s - ${f(GREY.x[0] + GREY.w / 2)}), min(abs(s - ${f(GREY.x[1] + GREY.w / 2)}), abs(s - ${f(GREY.x[2] + GREY.w / 2)})));
-    float m = ${L.slice(1).reduce((q, b, i) => { const v = (e) => 'vec2(' + e.map(f).join(', ') + ')', t = `seg(p, ${v(L[i])}, ${v(b)})`; return q ? `min(${q}, ${t})` : t; }, '')};
-    return max(clamp(0.5 - (d - ${f(GREY.w / 2)}) * ${f(1 / n)}, 0.0, 1.0) * clamp(${f(h / 2 + 0.5)} - abs(p.y - ${f((GREY.y0 + GREY.y1) / 2)}), 0.0, 1.0), clamp(2.5 - m, 0.0, 1.0));
-}
+
 `, main: `    float my = p.y - (${at});
-    if (abs(p.x - ${f(TOP_M.x)}) < 68.0 && abs(my) < 31.0) c = markTop(vec2(p.x - ${f(TOP_M.x)}, my));
+    if (abs(p.x - ${f(TOP_M.x)}) < 68.0 && abs(my) < 31.0) c = topBadge(vec2(p.x - ${f(TOP_M.x)}, my), abs(u_pic-${f(Art.tiles.indexOf('id8plus'))})>0.5);
     if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : modelMark(p);
 ` };
 };

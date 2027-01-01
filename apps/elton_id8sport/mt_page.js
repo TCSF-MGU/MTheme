@@ -111,7 +111,7 @@ class Page {
     item(k) { return this.ctx.settings.item ? this.ctx.settings.item(k) : null; }
     display(k) { return this.ctx.settings.display ? this.ctx.settings.display(k) : String(this.get(k)); }
     /** The version in app.json (the kit hands the manifest over as ctx.spec). */
-    version() { return (this.ctx.spec && this.ctx.spec.version) || ''; }
+    version() { return ((this.ctx.spec && this.ctx.spec.version) || '') + ' · OEM-BADGE-V4'; }
 
     /* ---------------- drawing ---------------- */
     render() {

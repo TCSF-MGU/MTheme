@@ -567,7 +567,7 @@ function bar8(input, ctx) {
     show.bar = kind !== 'bmw';
     show.mark = get('mMark') !== false;
     show.badgeStyle = get('badgeStyle') || 'grey';
-    show.nativeRight = input.theme === 'mroad' && get('tempEdge') !== 'stock'; // fix ID8 only; keep other themes' existing temperature readouts
+    show.nativeRight = get('tempEdge') !== 'stock'; // OEM mode/temperature lie in the protected strip for all modern themes
     show.barNear = !show.nativeRight && get('streetEnd') !== true;
     if (show.nativeRight && !show.bar) show.strip = false;
     const put = (name, text, o) => { TX[name] = Object.assign({ text, color: white }, o); };

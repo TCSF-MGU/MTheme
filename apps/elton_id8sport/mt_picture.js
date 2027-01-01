@@ -182,7 +182,7 @@ class PictureOut extends ClusterOut {
         // the curtain before the pictures: its clock starts as its layer is made
         this._curtain();
         // (all layers are sent on connecting, and again after a connection lost: their clocks start then)
-        this.cr.on('ready', () => { this.born = this.now(); this.timed = false; this._endTurn(); });
+        this.cr.on('ready', () => { this.born = this.now(); this.timed = false; this._endTurn(); if (this.map.hosting) this.map.moved = true; });
         // (two textures, for one may have 2048 rows at the most: the older themes' three pictures, the newer ones' two)
         const px = Back.art.blocks(), rows = Back.FIRST * Back.art.tile, at = Back.art.w * rows;
         this._asset('pics', Back.art.w, rows, px.slice(0, at), 'etc2rgba');
@@ -214,11 +214,12 @@ class PictureOut extends ClusterOut {
     /** The map's page: its place asked for and given back, the picture see-through while the map is there. Returns { n, cover, shut }. */
     _map(view) {
         const s = this.map.step({ want: view.show.map === true, shown: this.shown && !this.test, hold: this.driving(view.show.car === true), later: !!this.turn }, this.now());
-        const HOST = Plus.HOSTS[this.theme] || Map_.HOST;
-        if (s.host) this.cr.host(C.PANEL.target, HOST);
+        const preset = Plus.HOSTS[this.theme];
+        const HOST = preset ? Map_.fitHost(preset, this.cr.targets) : Map_.HOST;
+        if (s.host && HOST) this.cr.host(C.PANEL.target, HOST);
         // left: at once nowhere (the black is over its place in the same frame). Kept under the whole picture, the cluster came to a
         // frame every 200 ms on the owner's G22, the car driving in fits and starts
-        if (s.away) { if (this.cr.hostHide) this.cr.host(C.PANEL.target, Object.assign({}, HOST, { shown: false, hide: true })); else this.cr.unhost(Map_.HOST.target); }
+        if (s.away) { if (this.cr.hostHide && HOST) this.cr.host(C.PANEL.target, Object.assign({}, HOST, { shown: false, hide: true })); else this.cr.unhost(Map_.HOST.target); }
         if (s.unhost) this.cr.unhost(Map_.HOST.target);
         if (s.ask && this.link === 'ready' && this.asked.length < 4) { this.asked.push('map'); this.cr.status(); }
         this.mapSince = view.show.map === true ? this.mapSince || this.now() : null;
@@ -558,7 +559,7 @@ class PictureOut extends ClusterOut {
         const bg = view.uniforms.bg, road = view.show.road === true, st = view.show.bar === true ? 0 : bg.u_msg[0], strip = view.show.strip !== false;
         const car = !road && !Plus.has(this.theme) && st === 2, bar = car || st === 5 || (this.cutAlways === true && view.show.bar !== true);
         const win = this.symbols ? [bg.u_badgeWin.concat(bg.u_fade[1]), bg.u_holdWin.concat(bg.u_fade[2]), bg.u_parkWin.concat(bg.u_fade[3]),
-            [C.CAR.laneWindow.x, C.CAR.laneWindow.y, C.CAR.laneWindow.w, C.CAR.laneWindow.h, C.CAR.laneWindow.fade]].filter((w, i) => w[2] > 0 && !((road || Plus.has(this.theme)) && i === 0)) : [];
+            [C.CAR.laneWindow.x, C.CAR.laneWindow.y, C.CAR.laneWindow.w, C.CAR.laneWindow.h, C.CAR.laneWindow.fade]].filter((w, i) => w[2] > 0 && i !== 0) : [];
         const own = Plus.has(this.theme), u = Back.of({ tile: Back.TILES.indexOf(own ? { mplus: 'id8plus', m85: 'id85' }[this.theme] : !road ? 'id7' : view.uniforms.road.u_left[0] > 0.5 ? 'id8trip' : 'id8'), theme: this.theme, bright: Math.round(view.bright * 100) / 100, base: bg.u_base.map((v) => Math.round(v * 255) / 255),
             style: view.show.badgeStyle, mark: (!road && this.theme !== 'mplus') || view.show.mark !== false, open: this.holed, cut: car ? 'car' : bar ? 'bar' : 'none', win, sign: this.symbols && bg.u_fade[0] % 2 > 0.5, road: road || own });
         this.back = u;
@@ -661,7 +662,7 @@ class PictureOut extends ClusterOut {
         const sign = U.bg.u_sign[0] > 0.02, on = { sign: sign && show.bar !== true, sign7: sign, barSign: sign && show.bar === true, bar: show.bar === true, barNear: show.bar === true && show.barNear === true, barRight: show.bar === true && !show.nativeRight, cruise: cruise.level > 0, wing: map.cover !== null, car: show.car === true && this.carMode === 'car', doors: show.car === true && this.carMode === 'doors', tyres: !trip, dots: trip && show.map !== true && show.car !== true && show.music !== true && show.sport !== true,
             cover: map.cover !== null, song2: song.show !== null, gauges: show.bars === true && map.cover === null, lowL: show.bar === true, lowR: show.bar === true && !show.nativeRight,
             music: song.show !== null, music7: song.show !== null, sport: show.sport === true && map.cover !== 1, shift: show.shift !== false, lim: show.lim === true, acc: show.acc === true, centre: show.centre !== false };
-        V.STRIP_TEXTS.forEach((k) => { on[k] = show.strip !== false && show.bar !== true; });
+        V.STRIP_TEXTS.forEach((k) => { on[k] = show.strip !== false && show.bar !== true && !(show.nativeRight && (k === 'mode' || k === 'temp' || k === 'tempUnit')); });
         ['barMode','barTemp','barTempUnit'].forEach((k) => { on[k] = !show.nativeRight && show.bar === true; });
         let changed = this.textNew;
         Object.keys(on).forEach((k) => { if (this.enabled[k] !== undefined && this.enabled[k] !== on[k]) { this.enabled[k] = on[k]; changed = true; } });

@@ -408,7 +408,7 @@ function drawId7(cv, x0, y0, k, m) {
     const sc = m.sc, view = m.view, B = C.BRACKET;
     const rpmF = num(m.rpm) ? Math.max(0, Math.min(1, m.rpm / sc.max)) : -1;
     const warnF = sc.warn / sc.max, redF = sc.redline / sc.max;
-    const fill = m.get('revFill') || 'trail', own = pictured(m) && backdrop(cv, 'back7', 'id7blank', x0, y0, k), faces = own && figures7(cv, x0, y0, k, m);
+    const fill = m.get('revFill') || 'trail', own = pictured(m) && backdrop(cv, 'back7', 'id7blank', x0, y0, k, {key:'OEM '+m.view.show.badgeStyle,draw:function*(px,W,H,r){require('./mt_badge').paintTop(px,W,H,r,m.view.show.badgeStyle,102,true);yield;return px;}}), faces = own && figures7(cv, x0, y0, k, m);
     const mu = view && view.uniforms.music && view.uniforms.music.art && view.uniforms.music.art.px ? view.uniforms.music : null;
     if (own && view.show.song7) noValues7(cv, x0, y0, k);
     if (mu) song7(cv, mu, x0, y0, k);

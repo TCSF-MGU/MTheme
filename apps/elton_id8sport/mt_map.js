@@ -25,6 +25,26 @@ const WING = { edge: 996, slope: 0.5727, h: 596, w: 1000 };
  */
 const HOST = { target: 'map', x: 0, y: 58, w: 960, h: 480, src_x: 124, src_y: 0, src_w: 960, src_h: 480,
     card_x: 420, card_top: 84, card_w: 460 };
+/** Fit a centered host to the renderer's advertised map target, at 1:1.
+ * In particular 1088 requested from a 1024-wide map is rejected, not clipped.
+ * Reposition the panel rectangle by the same crop delta to keep its center.
+ * When no dimension was advertised use the proven 960x480 center region. */
+function fitHost(host, targets) {
+    const m = /(?:^|,)\s*map:(\d+)x(\d+)(?:\s*,|$)/.exec(String(targets || ''));
+    const sw = m ? Number(m[1]) : 960, sh = m ? Number(m[2]) : 480;
+    const w = Math.min(host.src_w, Math.floor(sw / 64) * 64);
+    const h = Math.min(host.src_h, sh);
+    if (w < 64 || h < 32) return null; // below the renderer’s minimum host dimensions
+    const sx = Math.floor((sw - w) / 2), sy = Math.floor((sh - h) / 2);
+    if (w === host.src_w && h === host.src_h && sx === host.src_x && sy === host.src_y) return host;
+    const x = host.x + Math.floor((host.w - w) / 2), y = host.y + Math.floor((host.h - h) / 2);
+    const cardW = Math.min(w, host.card_w);
+    return Object.assign({}, host, {
+        x, y, w, h, src_x: sx, src_y: sy, src_w: w, src_h: h,
+        card_w: cardW, card_x: Math.max(x + Math.ceil(cardW / 2), Math.min(x + w - Math.ceil(cardW / 2), host.card_x)),
+        card_top: Math.max(y, Math.min(y + h - 1, host.card_top))
+    });
+}
 const T = {
     askMs: 500,          // how often cluster-render is asked whether the map is there, on this page alone; ...
     soonMs: 150,         // ... and while the page waits for it
@@ -107,4 +127,4 @@ class MapPage {
     }
 }
 
-module.exports = { WING, BLUE, HOST, TIMES: T, live, why, MapPage };
+module.exports = { WING, BLUE, HOST, TIMES: T, live, why, MapPage, fitHost };
