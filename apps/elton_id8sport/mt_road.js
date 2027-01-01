@@ -553,7 +553,7 @@ function songPage(m, ctx) {
  * one) or the street, the temperature. The gear is BMW's own, left as it is (C.CAR.gearBlock). Clear of BMW's seat-belt light, which the cluster draws over everything (x 587-626).
  */
 /** The place of the grey M at the bottom left (setting mMark). */
-const MARK = { x: 92, y: 600, w: 144, h: 44 };
+const MARK = { x: 88, y: 595, w: 176, h: 54 };
 const BAR = {
     y: 646, top: 660, h: 52, slope: 0.62, fields: [797, 985, 1096, 1162], gap: 7,
     pump: { x: 330, y: 687 }, sign: { cx: 690, cy: 687, r: 28 }, flake: { x: 1668, y: 687 }, tempEnd: 1862, mid: 994,
@@ -567,8 +567,8 @@ function bar8(input, ctx) {
     show.bar = kind !== 'bmw';
     show.mark = get('mMark') !== false;
     show.badgeStyle = get('badgeStyle') || 'grey';
-    show.nativeRight = get('tempEdge') !== 'stock'; // OEM mode/temperature lie in the protected strip for all modern themes
-    show.barNear = !show.nativeRight && get('streetEnd') !== true;
+    show.nativeRight = get('tempEdge') !== 'grid'; // OEM mode/temperature lie in the protected strip for all modern themes
+    show.barNear = !show.nativeRight;
     if (show.nativeRight && !show.bar) show.strip = false;
     const put = (name, text, o) => { TX[name] = Object.assign({ text, color: white }, o); };
     if (show.bar) {

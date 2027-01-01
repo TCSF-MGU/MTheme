@@ -18,13 +18,13 @@
 /** The wing: left of the slanted gap before the middle blocks, from the top down to the blocks' foot (clear of BMW's messages). */
 const WING = { edge: 996, slope: 0.5727, h: 596, w: 1000 };
 /**
- * The phone's map is 1088 x 480 with its arrow in the middle: this part of it puts the arrow at about x 420 of the panel.
+ * The phone's map is 1088 x 480 with its arrow in the middle: this part of it puts the arrow at about x 473 of the panel.
  * src_w: a multiple of 64, always. Maps on cluster sends the display just that part, a byte a pixel, in rows of that width. At 804 (up to 0.13.2) the G22's display
  * at times read the rows 4 pixels longer than they were, at 808: the map slanted and its colours in bands (photo of 29 December 2026; the bands are where 4 a
  * row puts them, to the pixel). A row of 832 is as long however it is rounded up. What of it lies right of the wing is behind the theme's own picture.
  */
-const HOST = { target: 'map', x: 0, y: 58, w: 960, h: 480, src_x: 124, src_y: 0, src_w: 960, src_h: 480,
-    card_x: 420, card_top: 84, card_w: 460 };
+const HOST = { target: 'map', x: 0, y: 56, w: 1080, h: 540, src_x: 124, src_y: 0, src_w: 960, src_h: 480,
+    card_x: 474, card_top: 104, card_w: 420 };
 /** Fit a centered host to the renderer's advertised map target, at 1:1.
  * In particular 1088 requested from a 1024-wide map is rejected, not clipped.
  * Reposition the panel rectangle by the same crop delta to keep its center.
@@ -127,4 +127,12 @@ class MapPage {
     }
 }
 
-module.exports = { WING, BLUE, HOST, TIMES: T, live, why, MapPage, fitHost };
+function wingHost(targets) {
+    const m=/(?:^|,)\s*map:(\d+)x(\d+)/.exec(String(targets||''));
+    if (!m) return HOST;
+    const sw=Number(m[1]),sh=Number(m[2]);
+    const w=Math.min(960,Math.floor(sw/64)*64),h=Math.min(480,sh);
+    if(w<832||h<420)return fitHost(Object.assign({},HOST,{src_x:-1}),targets);
+    return Object.assign({},HOST,{src_x:Math.min(sw-w,Math.round(sw/2-w*420/960)),src_y:Math.floor((sh-h)/2),src_w:w,src_h:h,w:Math.round(w*1.125),h:Math.round(h*1.125)});
+}
+module.exports = { wingHost, WING, BLUE, HOST, TIMES: T, live, why, MapPage, fitHost };

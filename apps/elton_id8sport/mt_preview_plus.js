@@ -58,12 +58,7 @@ function drawPlus(cv, x0, y0, k, m, H) {
         for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { const o = (y * W + x) * 4, s = (Math.floor((y + 0.5) / h * X.cover) * X.w + Math.floor((x + 0.5) / W * X.cover)) * 4; px[o] = art[s]; px[o + 1] = art[s + 1]; px[o + 2] = art[s + 2]; px[o + 3] = 255; }
         yield; return px;
     });
-    if(page==='car'&&m.view.show.vehicleModel==='f97lci'){
-        const off=Plus.PLACES.mplus.car,r={x:Drive.BOX.x+off[0],y:Drive.BOX.y+off[1],w:Drive.BOX.w,h:Drive.BOX.h},mask=U.word.fullMask||0;
-        H.piece(cv,'f97plus','f97'+mask,r,x0,y0,k,function*(W,h){
-            const px=yield* Th.part(name,r,W,h);return yield* H.f97Preview(px,W,h,r,mask,off);
-        });
-    } else if (page === 'car') {
+    if (page === 'car') {
         const off = Plus.PLACES.mplus.car, r = { x: Drive.PLACE.x + off[0], y: Drive.PLACE.y + off[1], w: g22.w, h: g22.h };
         H.piece(cv, 'car' + name, 'car', r, x0, y0, k, function* (W, h) {
             const px = yield* Th.part(name, r, W, h), src = yield* H.still(0), z = g22.w / W;

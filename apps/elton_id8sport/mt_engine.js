@@ -73,7 +73,9 @@ class Engine extends EventEmitter {
         this.socketPath = o.socket || null;
         try { if (Own.move(this.settings)) this.log.info('settings: each theme has its own now'); } catch (e) { this.log.warn('settings: ' + e); }
         this.themeNow = 'mroad';        // whose own settings count (mt_own.js): the theme's that shows, or would
-        const raw = (k) => this.settings.get(k), own = {};
+        // Keep labels and geometry on the same profile until the theme restarts.
+        const raw = (k) => k === 'tempEdge' && this.out && typeof this.out.gridEdge === 'boolean'
+            ? (this.out.gridEdge ? 'grid' : 'native') : this.settings.get(k), own = {};
         Own.IDS.forEach((t) => { const g = Own.of(raw, t); own[t] = (k) => (this.plain && GONE[k] !== undefined ? GONE[k] : g(k)); });
         this.getOf = (t) => own[t] || own.mroad;
         this.get = (k) => this.getOf(this.themeNow)(k);
@@ -913,6 +915,7 @@ class Engine extends EventEmitter {
             const sc = this._scale();
             this.out.sheets(sc, { numerals: this.get('scaleLabels') || 'both' });
             this.out.setPreload(this.get('preload') !== false);
+            this.out.gridEdge = this.settings.get("tempEdge") === "grid";
             this.out.symbols = this.get('carSymbols') === true;
             this.out.cutAlways = this.get('msgCut') === 'always';
             this.out.carMotion = this.get('carMotion') || 'auto';
@@ -1016,13 +1019,12 @@ class Engine extends EventEmitter {
     _openDoors(now, theme) {
         const road = Own.hasPage(theme, 'car');
         const m = this.demo ? 0 : D.doorMask(this.doorState), mask = (m & 5 ? 1 : 0) + (m & 10 ? 2 : 0), lids = this.demo || !this.lidOpen ? [] : this.lids || [];
-        const full = this.get('vehicleModel') === 'f97lci', actual = full ? m : mask;
-        const open = actual > 0 || lids.length > 0, o = this.doorPage, key = actual + lids.join();
+        const open = mask > 0 || lids.length > 0, o = this.doorPage, key = mask + lids.join();
         // a door brings the page up, and it goes a moment after all is shut again; the BC button sends it away until something else opens
         if (!road || this.get('bcMode') !== 'mtrack' || this.get('doorPage') === false) { o.on = false; o.key = ''; }
-        else if (open) { if (key !== o.key) { if (!o.key || actual & ~o.mask || lids.length) { o.on = true; o.away = false; } o.key = key; o.mask = actual; } o.till = now + T.doorPageMs; if (o.away) o.on = false; }
+        else if (open) { if (key !== o.key) { if (!o.key || mask & ~o.mask || lids.length) { o.on = true; o.away = false; } o.key = key; o.mask = mask; } o.till = now + T.doorPageMs; if (o.away) o.on = false; }
         else { o.key = ''; o.mask = 0; if (o.on && !(now < o.till && o.till - now <= T.doorPageMs)) o.on = false; }
-        return { mask, fullMask: m, lids, fresh: num(this.doorOpenAt) && now - this.doorOpenAt >= 0 && now - this.doorOpenAt < 6000 };
+        return { mask, lids, fresh: num(this.doorOpenAt) && now - this.doorOpenAt >= 0 && now - this.doorOpenAt < 6000 };
     }
     /** The BC page to show: the chosen one, or Overview while an open door has it up. */
     _pageOf(theme) { const p = this.pages.of(theme); return Own.hasPage(theme, 'car') && this.doorPage.on ? Object.assign({}, p, { page: 'car' }) : p; }

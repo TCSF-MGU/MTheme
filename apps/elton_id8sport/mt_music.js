@@ -97,7 +97,7 @@ class Player {
 
 /* ---------------- the pictures ---------------- */
 /** The one texture of the page: the cover, and under it its middle band small and blurred, which fills the wing. */
-const TEX = { w: 256, h: 320, cover: 256, soft: { y: 259, w: 100, h: 60, r: 4 } };
+const TEX = { w: 256, h: 320, cover: 256, soft: { y: 259, w: 100, h: 60, r: 2 } };
 /** On the panel: the square, and what stands under it. */
 const LOOK = { x: 330, y: 112, size: 274, cx: 467, title: 430, artist: 465, bar: 489, times: 517 };
 /** The same in ID7's right wing: the layer, the square, what stands under it; k: the sizes of the letters there. */

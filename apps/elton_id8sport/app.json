@@ -2,7 +2,7 @@
   "id": "elton_id8sport",
   "title": "MTheme",
   "description": "Four digital cluster themes for BMW iDrive 7, ID7, ID8, ID8+ and ID8.5: tap the one you want on the cluster, or give each driving mode its own. Based on M Track — full credit to the original author markwwd.",
-  "version": "0.16.6",
+  "version": "0.16.7",
   "maxDiskUsage": 41943040,
   "vendor": "markwwd",
   "loggingId": "OAMT",
@@ -1100,17 +1100,6 @@
       "default": true
     },
     {
-      "key": "vehicleModel",
-      "label": "车辆模型（ID8 / ID8+）",
-      "type": "choice",
-      "default": "g22",
-      "options": [
-        ["g22", "G22 4 系（原版）"],
-        ["f97lci", "F97 X3 M LCI（亮黑原厂车模）"]
-      ],
-      "reset": 1
-    },
-    {
       "key": "carMotion",
       "label": "车辆动效（ID8）",
       "type": "choice",
@@ -1890,7 +1879,7 @@
       "options": [
         [
           "grey",
-          "灰色 M（官方轮廓）"
+          "原版灰色 M"
         ],
         [
           "M",
@@ -1974,11 +1963,11 @@
       "options": [
         [
           "native",
-          "原厂完整显示（推荐）"
+          "原厂完整显示"
         ],
         [
-          "stock",
-          "原版自绘布局（对照）"
+          "grid",
+          "模式和温度（重启主题）"
         ]
       ]
     }

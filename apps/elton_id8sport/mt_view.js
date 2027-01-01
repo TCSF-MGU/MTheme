@@ -248,7 +248,7 @@ function build(input) {
         (input.night ? clamp((num(get('nightLevel')) ? get('nightLevel') : 55) / 100, 0.25, 1) : 1);
     const black = clamp(num(get('blackLevel')) ? get('blackLevel') : 4, 0, 24) / 255;
     const U = {}, X = {}, show = {};
-    show.vehicleModel = get('vehicleModel') === 'f97lci' ? 'f97lci' : 'g22';
+    show.vehicleModel = 'g22';
     show.song7 = input.theme !== 'mroad' && (get('bcMode') || 'mtrack') === 'mtrack' && !!input.bc && input.bc.page === 'music';
     const hasRpm = num(input.rpm);
     const coldFrac = num(input.cold) ? clamp(input.cold / sc.max, 0, 1) : 2;
@@ -523,7 +523,7 @@ function build(input) {
     if (Plus.has(input.theme)) Plus.applyView(input, { U, TX, show, bright, pal, rgba, TEXT }); else Road.applyView(input, { U, TX, show, bright, pal, rgba });
     if (show.theme === 'mtrack') {
         show.badgeStyle = get('badgeStyle') || 'grey';
-        show.nativeRight = get('tempEdge') !== 'stock';
+        show.nativeRight = get('tempEdge') !== 'grid';
         if (show.nativeRight) ['mode', 'temp', 'tempUnit'].forEach((key) => { TX[key].text = ''; });
     }
     local.apply(TX,U,en);

@@ -24,8 +24,6 @@ const carArt = require('./mt_art_car');
 const V = require('./mt_view');
 const Map_ = require('./mt_map');
 const g22 = require('./mt_art_g22');
-const F97 = require('./mt_f97');
-const f97Art = require('./mt_art_f97');
 const Drive = require('./mt_drive');
 const Music = require('./mt_music');
 const Back = require('./mt_back');
@@ -62,7 +60,6 @@ const PARTS = {
         part('wing', 'map', LS.wing, box(0, 0, Map_.WING.w, Map_.WING.h), { page: 'map' }),
         part('car', 'car', LS.car, box(Drive.BOX.x, Drive.BOX.y, Drive.BOX.w, Drive.BOX.h), { arts: { u_still: 'still' }, page: 'car' }),
         part('doors', 'doors', LS.doors, box(Drive.BOX.x, Drive.BOX.y, Drive.BOX.w, Drive.BOX.h), { arts: { u_still: 'still', u_open: 'open', u_turn: 'turn', u_both: 'both', u_flow: 'flow' }, page: 'car' }),
-        part('f97', 'f97', LS.f97, box(Drive.BOX.x, Drive.BOX.y, Drive.BOX.w, Drive.BOX.h), { arts: { u_states:'f97states',u_d0:'f97d0',u_d1:'f97d1',u_d2:'f97d2',u_d3:'f97d3',u_turn97:'f97turn',u_turn97b:'f97turn2' }, page:'car' }),
         part('sport', 'sport', LS.sport, box(300, 280, 540, 292), { road: 'L', page: 'sport' }),
         part('music', 'music', LS.music, box(0, 0, Map_.WING.w, Map_.WING.h), { art: 'song', page: 'music' }),
         part('tyres', 'road', LS.tyres, box(296, 236, 396, 270), { road: 'L', page: 'indiv' }),
@@ -85,7 +82,7 @@ const PARTS = {
         part('gauges', 'gauges', PS.gauges, box(768, 240, 400, 300), { road: 'L', page: 'bars' }),
         part('song2', 'music', PS.song, box(700, 180, 520, 446), { art: 'song', page: 'music' }),
         part('digits', 'digits', PS.digits, box(30, 290, 1760, 240), { road: 'L', needs: true }),
-        'car', 'doors', 'f97', 'cruise', 'bar', 'barNear', 'barRight', 'barSign',
+        'car', 'doors', 'cruise', 'bar', 'barNear', 'barRight', 'barSign',
     ],
     m85: [
         'cover',
@@ -146,7 +143,6 @@ class PictureOut extends ClusterOut {
         this.songSince = null;
         this.song = new Music.SongPage();
         this.carSoon = 0;
-        this.vehicleModel = 'g22'; this.f97Pose = new F97.Pose(); this.f97Sent = {}; this.f97Ready = {};
         this._carReset();
         this.leaving = false; this.alone = false;      // on the way out: leave()
         this.turn = null; this.born = 0; this.timed = false;      // from one theme to the other (mt_turn.js); when the curtain's layer was made
@@ -202,6 +198,8 @@ class PictureOut extends ClusterOut {
     /** A layer with the picture, over one of its places. */
     _under(name) {
         const r = Object.assign({}, Back.PLACES[name]);
+        if (this.gridEdge && name === 'footL') r.w = 1376;
+        if (this.gridEdge && name === 'footR') { r.x = 1504; r.w = C.PANEL.w - r.x; }
         const ref = this._add(name, this.cr.effect({ target: C.PANEL.target, klass: 'content', z: -900, x: r.x, y: r.y, w: r.w, h: r.h, visible: false, fs: Back.shader() }));
         this.cr.uniform(ref, 'u_rect', [r.x, r.y, r.w, r.h]);
         this.cr.bind(ref, 'u_pics', this.refs['asset:pics']);
@@ -219,7 +217,7 @@ class PictureOut extends ClusterOut {
     _map(view) {
         const s = this.map.step({ want: view.show.map === true, shown: this.shown && !this.test, hold: this.driving(view.show.car === true), later: !!this.turn }, this.now());
         const preset = Plus.HOSTS[this.theme];
-        const HOST = preset ? Map_.fitHost(preset, this.cr.targets) : Map_.HOST;
+        const HOST = preset ? Map_.fitHost(preset, this.cr.targets) : Map_.wingHost(this.cr.targets);
         if (s.host && HOST) this.cr.host(C.PANEL.target, HOST);
         // left: at once nowhere (the black is over its place in the same frame). Kept under the whole picture, the cluster came to a
         // frame every 200 ms on the owner's G22, the car driving in fits and starts
@@ -241,13 +239,11 @@ class PictureOut extends ClusterOut {
     /** Its page left (its layers and their pictures stay). */
     carGone() {
         this.carMode = null;     // null not there, 'car' driving in or standing, 'doors' turning and opening its doors (or standing so)
-        if (this.f97Pose) this.f97Pose.reset();
         this.doors = new Drive.Doors(); this.leg = Drive.still('R'); this.doorAt = null; this.doorSoon = 0; this.carAt = null; this.carSoon = 0;
     }
     /** The car is on its way, about to set off, or its doors are moving (wanted: its page is open). */
     driving(wanted, more) {
         if (!wanted) return false;
-        if (this.vehicleModel === 'f97lci') return this.f97Pose.moving(this.now());
         if (this.carMode === 'doors') return !this._track('doors').done(this.now());
         return this.carMode === null || this.now() - this.carAt < Drive.MS.all + this._track('car').slip + (more || Drive.LAG + 60);
     }
@@ -272,11 +268,11 @@ class PictureOut extends ClusterOut {
         });
     }
     /** The car on its way, moved by the app too: the engine then calls frame() between its ticks, 60 times a second in all. */
-    moving() { if (this.turn && this.shown) return true; if (this.vehicleModel === 'f97lci') return !!this.shown && !!this.carMode && this.f97Pose.moving(this.now()); const k = this.shown && this.carMode ? this._track(this.carMode) : null; return !!k && !k.alone && k.at !== null && !k.done(this.now()); }
-    frame() { if (this.vehicleModel === 'f97lci') return this.cr && this.moving() && !this.turn ? this.move({ f97:{u_pose:this.f97Pose.uniforms(this.now()),u_doors:this.f97Pose.doors(this.now())} }) : 0; return this.cr && !this.turn && this.moving() ? this.move({ [this.carMode]: { u_go: this._track(this.carMode).go(this.now()) } }) : 0; }
+    moving() { if (this.turn && this.shown) return true; const k = this.shown && this.carMode ? this._track(this.carMode) : null; return !!k && !k.alone && k.at !== null && !k.done(this.now()); }
+    frame() { return this.cr && !this.turn && this.moving() ? this.move({ [this.carMode]: { u_go: this._track(this.carMode).go(this.now()) } }) : 0; }
     /** The frames of the doors, once each: one at a time while the car stands (each holds up the display for a moment), all at once when a door needs them. */
     _doorArt(all) {
-        if (this.turn || this.vehicleModel === 'f97lci') return;
+        if (this.turn) return;
         const now = this.now(), left = DOOR_ART.filter((k) => !this.doorSent[k] && this.refs['art:' + k]);
         if (!left.length || (!all && (now < this.busyTill + 400 || now < this.doorSoon))) return;
         (all ? left : left.slice(0, 1)).forEach((k) => { this.doorSent[k] = true; this._load(this.refs['art:' + k], null, g22.blocks(k)); });
@@ -285,7 +281,6 @@ class PictureOut extends ClusterOut {
     _doorsThere() { return DOOR_ART.every((k) => this.doorSent[k]) && this.now() >= this.busyTill + 60; }
     /** The car's page: where it is now, and what its two layers are to be told. */
     _carPage(view, black, u) {
-        if (this.vehicleModel === 'f97lci') return this._f97Page(view,black,u);
         const now = this.now(), W = view.uniforms.word || { mask: 0 }, D = this.doors;
         if (!this.shown || black || this.turn) { this.carMode = null; this.carAt = null; this.carSoon = 0; return; }
         this._carPixels();
@@ -307,34 +302,6 @@ class PictureOut extends ClusterOut {
         if (this.carMode === 'car') u.car = { u_free: free, u_bright: [view.bright], u_go: this._track('car').go(now) };
         if (this.carMode === 'doors') u.doors = { u_free: free, u_bright: [view.bright], u_go: this._track('doors').go(now), u_leg: this.leg.u, u_show: [this.doorAt === null ? 1 : Math.round(ease((now - this.doorAt) / SOFT.car) * 100) / 100] };
     }
-    /** Load one original F97 texture at a time. The exact door state is shown even when optional animation tiles are not ready. */
-    _f97Art(all) {
-        if (this.vehicleModel !== 'f97lci' || this.turn || !this.refs.f97) return;
-        const now=this.now(), k=f97Art.sheets.find(x=>!this.f97Sent[x]);
-        if (!k || (!all && (now < this.busyTill+400 || this.f97Pose.moving(now)))) return;
-        const ref=this.refs['art:f97'+k]; if (!ref) return;
-        this._load(ref,null,f97Art.blocks(k)); this.f97Sent[k]=true; this.f97Ready[k]=this.busyTill+60;
-    }
-    _f97Page(view,black,u) {
-        const now=this.now(), W=view.uniforms.word||{}, mask=F97.maskOf(W.fullMask);
-        if(!this.shown||black||this.turn) { this.carMode=null;this.carAt=null;this.f97Pose.reset();return; }
-        this._have('f97');
-        if(!this.f97Sent.states && now>=this.busyTill) this._f97Art(true);
-        if(!this.f97Sent.states||now<this.f97Ready.states) {this.carMode=null;return;}
-        if(!this.f97Sent.turn2 || now<this.f97Ready.turn2){if(now>=this.busyTill+60)this._f97Art(true);this.carMode=null;return;}
-        const ready=[0,1,2,3].map(i=>this.f97Sent['d'+i]&&now>=this.f97Ready['d'+i]);
-        // Never display a closed or partially loaded vehicle when actual doors are open.
-        // Load missing layers serially, and keep the real warning text visible meanwhile.
-        if(mask && (!ready.every(Boolean)||!this.f97Sent.turn||now<this.f97Ready.turn||!this.f97Sent.turn2||now<this.f97Ready.turn2)){if(now>=this.busyTill+60)this._f97Art(true);this.carMode=null;this.f97Pose.reset();return;}
-        if(this.carMode===null){
-            this.carSoon=this.carSoon||now+Drive.MS.wait;
-            if(!mask&&now<this.carSoon)return;
-            this.carAt=mask?now-Drive.MS.all:now;
-        }
-        this.carMode='car';
-        this.f97Pose.want(mask,now,ready,W.fresh);
-        u.f97={u_free:[this.theme==='mroad'?0:1],u_bright:[view.bright],u_pose:this.f97Pose.uniforms(now),u_doors:this.f97Pose.doors(now)};
-    }
     /** The cruise control's box: it fades in and out, and from one colour to the other. */
     _cruise(c) {
         const now = this.now(), b = this.box || (this.box = { level: 0, col: null, at: now, c: null }), dt = Math.max(0, Math.min(200, now - b.at)), W = Road.CRUISE;
@@ -349,7 +316,7 @@ class PictureOut extends ClusterOut {
     }
     /** The standing pictures, once: ahead of the car's page, while the map's or the song's is open. */
     _carPixels() {
-        if (this.vehicleModel === 'f97lci' || this.turn || this.doorSent.still || !this.refs['art:still']) return;
+        if (this.turn || this.doorSent.still || !this.refs['art:still']) return;
         this.doorSent.still = true;
         this._load(this.refs['art:still'], null, g22.blocks('still'));
     }
@@ -370,7 +337,7 @@ class PictureOut extends ClusterOut {
     /** The word under the car: once it stands; what is open at once, fading softly up and down. */
     _word(W, bright) {
         const now = this.now(), T = Drive.MS, moving = this.carMode === 'doors' && !this._track('doors').done(now);
-        const text = this.carMode === null && !W.alert ? '' : moving && !W.blink ? '' : W.text, from = (this.vehicleModel==='f97lci' && W.alert) || W.blink || this.carMode !== 'car' ? -Infinity : this.carAt + T.all + T.name;
+        const text = this.carMode === null && !W.alert ? '' : moving && !W.blink ? '' : W.text, from = W.blink || this.carMode !== 'car' ? -Infinity : this.carAt + T.all + T.name;
         if (text !== this.word) { this.word = text; this.wordAt = now; }
         const e = from >= this.wordAt ? (now - from) / T.fade : (now - this.wordAt) / T.change, up = W.blink ? 0.68 + 0.32 * Math.cos((now - this.wordAt) / SOFT.blink * 2 * Math.PI) : 1;
         const w = Road.carWord(text, ease(e) * up, bright, W.alert);
@@ -410,10 +377,7 @@ class PictureOut extends ClusterOut {
     _order() { return [this.theme].concat(this.want || ['mtrack', 'mroad']).filter((t, i, l) => PARTS[t] && l.indexOf(t) === i); }
     /** A part, made now if it is not there. */
     _have(name) {
-        if (name==='f97' && this.vehicleModel!=='f97lci') return;
-        if ((name==='car'||name==='doors') && this.vehicleModel==='f97lci') return;
         if (this.refs[name]) return;
-        if(name==='f97') f97Art.sheets.forEach(k=>{if(!this.refs['art:f97'+k])this._asset('art:f97'+k,f97Art.dimensions[k][0],f97Art.dimensions[k][1],null,f97Art.format);});
         while (this.layerCount() >= LAYERS && this._evict()) { /* until there is room */ }
         this._part(HOME[name]);
     }
@@ -429,7 +393,7 @@ class PictureOut extends ClusterOut {
     /** The next thing to make while nothing goes on, or null: a few parts, or one texture. */
     _wanted() {
         const order = this._order(), room = LAYERS - this.layerCount() - Math.max(0, WORDS[this.theme] - Object.keys(this.texts).length);
-        const some = (of) => { const l = of.filter((n) => !this.refs[n]).slice(0, Math.min(3, room)); return l.length ? () => l.forEach((n) => this._have(n)) : null; }, names = (t, f) => PARTS[t].filter(f).map((e) => e.name).filter(n=>this.vehicleModel==='f97lci' ? n!=='car'&&n!=='doors' : n!=='f97');
+        const some = (of) => { const l = of.filter((n) => !this.refs[n]).slice(0, Math.min(3, room)); return l.length ? () => l.forEach((n) => this._have(n)) : null; }, names = (t, f) => PARTS[t].filter(f).map((e) => e.name);
         const own = room > 0 && some(names(this.theme, () => true));
         if (own) return own;
         for (let i = 1; i < order.length; i++) { const todo = this._todo(order[i]); if (todo.length) return () => todo.shift()(); }
@@ -466,6 +430,11 @@ class PictureOut extends ClusterOut {
         const cr = this.cr, e = q.e;
         // (nothing drawn reaches BMW's bottom row, nor does a part's box)
         const pl = Object.assign({}, e.place), h = e.low ? pl.h : Math.min(pl.h, C.CAR.stripY - pl.y), r = Object.assign({}, e.rect, { h: e.rect.h * h / pl.h }), fs = onSheet(e, e.fs());
+        // Opt-in only. Keep [1376,1504) clear for the gear on the measured cluster.
+        if (this.gridEdge && e.name === 'barNear') pl.w = r.w = 1376 - pl.x;
+        if (this.gridEdge && (e.name === 'barRight' || e.name === 'lowR')) {
+            pl.x = r.x = 1504; pl.w = r.w = C.PANEL.w - pl.x;
+        }
         pl.h = h;
         const off = this.at[e.name] = this._place(e.name); pl.x += off[0]; pl.y += off[1];
         const ref = this._add(e.name, cr.effect({ target: C.PANEL.target, klass: 'content', z: q.z, x: pl.x, y: pl.y, w: pl.w, h: pl.h, visible: false, fs }));
@@ -653,8 +622,6 @@ class PictureOut extends ClusterOut {
 
     apply(view) {
         if (!this.cr) return 0;
-        const model = view.show.vehicleModel==='f97lci'?'f97lci':'g22';
-        if(model!==this.vehicleModel) {this.vehicleModel=model;this.carGone();}
         const road = view.show.road === true, theme = Plus.has(view.show.theme) ? view.show.theme : road ? 'mroad' : 'mtrack', U = view.uniforms, seven = theme === 'mtrack';
         this.textsNow = 0; this.stripOff = view.show.strip === false || view.show.bar === true;
         if (this.turn && (!this._may() || this.turn.done(this.now()))) this._endTurn();
@@ -677,13 +644,11 @@ class PictureOut extends ClusterOut {
         if (map.cover !== null) u.map = { u_cover: [map.cover], u_shut: [map.shut ? 1 : 0], u_theme: [theme === 'm85' ? 1 : 0], u_bright: [view.bright] };
         if (show_.car === true) this._carPage(view, map.cover !== null, u);
         else {
-            this.carMode = null; this.carAt = null; this.carSoon = 0; this.f97Pose.reset();
+            this.carMode = null; this.carAt = null; this.carSoon = 0;
             const ahead = (t) => t !== null && this.now() - t > Map_.TIMES.aheadMs;
             if ((ahead(this.mapSince) || ahead(this.songSince)) && this.now() >= this.busyTill) this._carPixels();
         }
-        if (!seven && theme !== 'm85' && this.shown && U.word && U.word.still && !this.driving(show_.car === true)) {
-            if(this.vehicleModel==='f97lci'){this._have('f97');this._f97Art(false);}else this._doorArt(false);
-        }
+        if (!seven && theme !== 'm85' && this.shown && U.word && U.word.still && !this.driving(show_.car === true)) this._doorArt(false);
         const cruise = !seven ? this._cruise(U.cruise) : { level: 0, texts: {} };
         if (cruise.u) u.cruise = cruise.u;
         if (!seven) u.sign = Object.assign(u.sign, { u_seen: [U.sign8 === undefined ? 1 : U.sign8] });
@@ -701,7 +666,7 @@ class PictureOut extends ClusterOut {
         const word = show_.car === true ? this._word(U.word, view.bright) : null;
         const bare = (show_.map === true && !map.shut) || song.show !== null || ((show_.car === true || show_.sport === true) && map.cover === 1);
         const q = this._texts(Object.assign({}, view.texts, bare ? NO_WAIT : null, bare ? song.texts : null, word, this._moved(cruise.texts))), show = view.show, trip = road && U.road.u_left[0] > 0.5;
-        const sign = U.bg.u_sign[0] > 0.02, on = { sign: sign && show.bar !== true, sign7: sign, barSign: sign && show.bar === true, bar: show.bar === true, barNear: show.bar === true && show.barNear === true, barRight: show.bar === true && !show.nativeRight, cruise: cruise.level > 0, wing: map.cover !== null, car: this.vehicleModel!=='f97lci'&&show.car === true && this.carMode === 'car', doors: this.vehicleModel!=='f97lci'&&show.car === true && this.carMode === 'doors', f97:this.vehicleModel==='f97lci'&&show.car===true&&this.carMode==='car', tyres: !trip, dots: trip && show.map !== true && show.car !== true && show.music !== true && show.sport !== true,
+        const sign = U.bg.u_sign[0] > 0.02, on = { sign: sign && show.bar !== true, sign7: sign, barSign: sign && show.bar === true, bar: show.bar === true, barNear: show.bar === true && show.barNear === true, barRight: show.bar === true && !show.nativeRight, cruise: cruise.level > 0, wing: map.cover !== null, car: show.car === true && this.carMode === 'car', doors: show.car === true && this.carMode === 'doors', tyres: !trip, dots: trip && show.map !== true && show.car !== true && show.music !== true && show.sport !== true,
             cover: map.cover !== null, song2: song.show !== null, gauges: show.bars === true && map.cover === null, lowL: show.bar === true, lowR: show.bar === true && !show.nativeRight,
             music: song.show !== null, music7: song.show !== null, sport: show.sport === true && map.cover !== 1, shift: show.shift !== false, lim: show.lim === true, acc: show.acc === true, centre: show.centre !== false };
         V.STRIP_TEXTS.forEach((k) => { on[k] = show.strip !== false && show.bar !== true && !(show.nativeRight && (k === 'mode' || k === 'temp' || k === 'tempUnit')); });
