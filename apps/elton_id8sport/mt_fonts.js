@@ -35,6 +35,7 @@ function prepare(f) {
     return f;
 }
 prepare(num);
+require('./mt_local').install(lbl);
 prepare(lbl);
 require('./mt_song_cn').extend(song);
 prepare(song);

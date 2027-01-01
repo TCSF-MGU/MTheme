@@ -96,6 +96,7 @@ function drawPlus(cv, x0, y0, k, m, H) {
     }
     if (U.gauges && U.gauges.u_kind[0]) { const c = P(922, 276); cv.roundRect(c[0], c[1], 76 * k, 232 * k, 24 * k, '#24407e'); U.gauges.u_wheels.forEach((w, i) => { const a = P(i % 2 ? 1000 : 908, i > 1 ? 448 : 300); cv.fillRect(a[0], a[1], 12 * k, 42 * k, w > 0.5 ? '#5ebe46' : w < -0.5 ? '#fa7e22' : '#828a96'); }); }
     if (plus && S.mark === false) { const M = Road.MARK; q([[M.x, M.y], [M.x + M.w, M.y], [M.x + M.w, M.y + M.h], [M.x, M.y + M.h]], '#000000'); }
+    else if (plus) require('./mt_badge').draw(q, S.badgeStyle);
 
     /* the bottom row */
     if (S.bar) {

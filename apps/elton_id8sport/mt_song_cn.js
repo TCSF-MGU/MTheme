@@ -9,7 +9,7 @@ function extend(f) {
     f.raw = () => Buffer.concat([raw(), Buffer.alloc(64 * f.w)]);
     for (let i = 0; i < 64; i++) f.glyphs[0xe500+i] = [(i%32)*32+1,y+1+(i>>5)*32,30,30,0,12,30];
 }
-function tile(cp) {
+function tile(cp,size) {
     if (!idx) {
         fd = fs.openSync(require('path').join(__dirname,'tc_han.pack'),'r');
         const b = Buffer.alloc(262152);
@@ -22,6 +22,7 @@ function tile(cp) {
     if(fs.readSync(fd,b,0,n,start)!==n) return null;
     const p = z.inflateSync(b);
     if(p.length!==1600) return null;
+    if (size===40) return p;
     const out = Buffer.alloc(900);
     for(let j=0;j<30;j++) for(let i=0;i<30;i++) {
         const u=(i+.5)*4/3-.5,v=(j+.5)*4/3-.5,x=Math.floor(u),r=Math.floor(v),k=r*40+x,a=u-x,d=v-r;
@@ -59,4 +60,4 @@ function map(view, song, face) {
         return Object.assign({},song,state.mapped);
     } catch(e) {state.mapped=null;return song;}
 }
-module.exports={extend,map};
+module.exports={extend,map,tile};

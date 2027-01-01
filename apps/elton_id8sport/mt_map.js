@@ -23,8 +23,8 @@ const WING = { edge: 996, slope: 0.5727, h: 596, w: 1000 };
  * at times read the rows 4 pixels longer than they were, at 808: the map slanted and its colours in bands (photo of 29 December 2026; the bands are where 4 a
  * row puts them, to the pixel). A row of 832 is as long however it is rounded up. What of it lies right of the wing is behind the theme's own picture.
  */
-const HOST = { target: 'map', x: 0, y: 0, w: 1033, h: 596, src_x: 204, src_y: 0, src_w: 832, src_h: 480,
-    card_x: 420, card_top: 26, card_w: 460 };
+const HOST = { target: 'map', x: 0, y: 58, w: 960, h: 480, src_x: 124, src_y: 0, src_w: 960, src_h: 480,
+    card_x: 420, card_top: 84, card_w: 460 };
 const T = {
     askMs: 500,          // how often cluster-render is asked whether the map is there, on this page alone; ...
     soonMs: 150,         // ... and while the page waits for it

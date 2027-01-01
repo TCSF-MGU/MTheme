@@ -395,7 +395,8 @@ function build(input) {
     // the message bar, as the M cluster's: an open door, or a Check Control message's own name (plain letters, made
     // to fit), under the bar's line in the bottom row, where the mode stands otherwise; the triangle beside "0"
     // (with a door open, the notice's own caption)
-    const msgText = doorStyle ? '' : plain(im.text || '').slice(0, 40);
+    const local = require('./mt_local'), en = get('clusterLang') === 'en';
+    const msgText = doorStyle ? '' : local.tr(plain(im.text || '').slice(0, 40), en);
     const msgW = F.width(F.lbl, msgText, P.message.cap, 0.4);
     TX.msg = { text: msgText, color: value, scale: msgW > P.message.room ? Math.max(0.6, Math.floor(P.message.room / msgW * 100) / 100) : 1 };
     // (above BMW's own bottom row, when that is left clear)
@@ -448,7 +449,7 @@ function build(input) {
     TX.odoLabel = { text: 'Totale', color: label };
     TX.odoValue = { text: odo, color: odo === Fm.DASH ? dim : bcSoft };
     TX.odoUnit = { text: 'km', color: unit };
-    X_.odoValue = Math.round(BCP.odo.x + F.width(F.lbl, 'Totale', 15, 0.2) + 12);
+    X_.odoValue = Math.round(BCP.odo.x + F.width(F.lbl, local.tr('Totale', en), 15, 0.2) + 12);
     X_.odoUnit = Math.round(X_.odoValue + F.width(F.lbl, odo, 21, 0.2) + 7);
     const indivPage = bcMode === 'mtrack' && input.bc && input.bc.page === 'indiv';
     const bcRows = (ids) => ids.forEach((id, i) => {
@@ -519,6 +520,7 @@ function build(input) {
     BAR_TEXTS.forEach((s) => { TX[s.name] = { text: '', color: stripCol }; });
     show.theme = input.theme === 'mroad' ? 'mroad' : 'mtrack';
     if (Plus.has(input.theme)) Plus.applyView(input, { U, TX, show, bright, pal, rgba, TEXT }); else Road.applyView(input, { U, TX, show, bright, pal, rgba });
+    local.apply(TX,U,en);
     return { uniforms: U, texts: TX, show, bright };
 }
 

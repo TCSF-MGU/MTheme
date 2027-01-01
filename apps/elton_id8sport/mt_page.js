@@ -56,7 +56,7 @@ const TABS = [
     ['rpm', "转速"], ['shift', "换挡提示灯"], ['diag', "诊断"], ['about', "关于"],
 ];
 /** What is the same for every theme; each one's own settings: mt_own.js KEYS. */
-const LOOK_KEYS = ['brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'carMotion', 'powerMax', 'torqueMax'];
+const LOOK_KEYS = ['clusterLang', 'badgeStyle', 'tempEdge', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'carMotion', 'powerMax', 'torqueMax'];
 const THEMES = Own.IDS;
 const RPM_KEYS = ['engineProfile', 'rpmMax', 'redline', 'warnBand', 'coldEngine', 'coldLimit', 'coldWarmC'];
 const SHIFT_KEYS = ['shiftLights', 'shiftStart', 'shiftPoint', 'shiftFlash', 'gearFlash', 'shiftStyle', 'shiftLead'];

@@ -913,6 +913,7 @@ class Engine extends EventEmitter {
             const sc = this._scale();
             this.out.sheets(sc, { numerals: this.get('scaleLabels') || 'both' });
             this.out.setPreload(this.get('preload') !== false);
+            this.out.tempFit = this.get("tempEdge") !== "stock";
             this.out.symbols = this.get('carSymbols') === true;
             this.out.cutAlways = this.get('msgCut') === 'always';
             this.out.carMotion = this.get('carMotion') || 'auto';

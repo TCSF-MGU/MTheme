@@ -93,8 +93,8 @@ const FIG = {
 const SONG = { mplus: { x: 953, y: 300, size: 108, cx: 1007, title: 240, artist: 279, titleCap: 30, artistCap: 21, room: 440 }, m85: { x: 866, y: 226, size: 189, cx: 960, title: 500, artist: 546, titleCap: 30, artistCap: 21, room: 440 } };
 /** The phone's map in each theme (mt_map.js HOST; src_w a multiple of 64). */
 const HOSTS = {
-    mplus: Object.assign({}, HOST, { x: 200, y: 97, w: 1520, h: 531, src_x: 0, src_y: 60, src_w: 1088, src_h: 380, card_x: 730, card_top: 116, card_w: 460 }),
-    m85: Object.assign({}, HOST, { x: 478, y: 76, w: 964, h: 560, src_x: 128, src_y: 0, src_w: 832, src_h: 480, card_x: 730, card_top: 92, card_w: 460 }),
+    mplus: Object.assign({}, HOST, { x: 416, y: 122, w: 1088, h: 480, src_x: 0, src_y: 0, src_w: 1088, src_h: 480, card_x: 730, card_top: 141, card_w: 460 }),
+    m85: Object.assign({}, HOST, { x: 480, y: 116, w: 960, h: 480, src_x: 64, src_y: 0, src_w: 960, src_h: 480, card_x: 730, card_top: 132, card_w: 460 }),
 };
 /** How far the layers that ID8 has too stand from their place there. */
 const PLACES = { mplus: { car: [498, 4], doors: [498, 4], cruise: [-428, 4] }, m85: { cruise: [-772, 30] } };
@@ -130,6 +130,7 @@ function bars(page, t, sport) {
 }
 /** A text at x (its left end, middle or right end) in its layer's own size (mt_view.js TEXTS) times scale. */
 function place(ctx, name, text, o) {
+    if (name === "setup0" || name === "setup1" || name === "title1") text = require("./mt_local").tr(text,ctx.en);
     const s = ctx.TEXT[name], k = s.psize / s.rect.size * (o.scale || 1), w = F.width(F[s.face], text, s.cap * k, s.spacing * k), x0 = o.align === 'right' ? o.x - w : o.align === 'center' ? o.x - w / 2 : o.x;
     ctx.TX[name] = { text, color: o.color, scale: o.scale || 1, px: Math.round(s.align === 'center' ? x0 + w / 2 : s.align === 'right' ? x0 + w : x0), y: o.y };
 }
@@ -137,6 +138,7 @@ const PAGES = { mplus: ['map', 'music', 'car', 'temps', 'sport', 'indiv', 'trip'
 
 function applyView(input, ctx) {
     const { U, TX, show, bright, pal, rgba } = ctx, theme = input.theme, plus = theme === 'mplus', t = input.t || {}, get = input.get || (() => undefined);
+    ctx.en = get("clusterLang") === "en";
     const bg = U.bg || {}, keep = { limit: 1, msg: 1 };
     Object.keys(TX).forEach((k) => { if (!keep[k] && TX[k]) TX[k] = { text: '', color: TX[k].color }; });
     delete U.road; delete U.side;

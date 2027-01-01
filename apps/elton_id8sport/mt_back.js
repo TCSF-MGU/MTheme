@@ -12,8 +12,8 @@
 const C = require('./mt_config');
 const Art = require('./mt_back_art');
 const Road = require('./mt_road');
-const { WING } = require('./mt_map');
-const { PLUS, CURVE, at } = require('./mt_plus');
+const { WING, HOST } = require('./mt_map');
+const { PLUS, CURVE, at, HOSTS } = require('./mt_plus');
 
 const W = C.CAR.doorWindow, GEAR = C.CAR.gearBlock, G = C.CAR.signWindow, M = Road.MARK, CUT = { none: 0, bar: 1, car: 2 };
 /** The message bar's cut in ID8: under the panel's lower edge, and short of the rev band's foot. */
@@ -30,7 +30,8 @@ const OPEN = { mroad: 1, mplus: 2, m85: 3 }, INSIDE = { 2: { c: PLUS.thin, top: 
 function of(o) {
     const w = [], s = [];
     for (let i = 0; i < 4; i++) { const r = o.win && o.win[i]; w.push(...(r ? r.slice(0, 4) : [0, 0, 0, 0])); s.push(r ? Math.max(1, r[4]) : 0); }
-    return { u_pic: [o.tile], u_bright: [o.bright], u_base: o.base.slice(0, 3), u_see: [o.mark ? 1 : 0, o.open ? OPEN[o.theme] || 1 : 0, o.sign ? 1 : 0], u_cut: [CUT[o.cut] || 0, o.road ? BAR8.right : W.bottom.x + W.bottom.w, o.road ? BAR8.y : W.bar.y], u_win: w, u_soft: s };
+    const h = HOSTS[o.theme] || HOST;
+    return { u_model: require('./mt_badge').code(o.style || 'grey'), u_mapBounds: [h.x,h.y,h.x+h.w,h.y+h.h], u_pic: [o.tile], u_bright: [o.bright], u_base: o.base.slice(0, 3), u_see: [o.mark ? 1 : 0, o.open ? OPEN[o.theme] || 1 : 0, o.sign ? 1 : 0], u_cut: [CUT[o.cut] || 0, o.road ? BAR8.right : W.bottom.x + W.bottom.w, o.road ? BAR8.y : W.bar.y], u_win: w, u_soft: s };
 }
 function alpha(u, x, y) {
     const out = (r) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h);
@@ -38,6 +39,8 @@ function alpha(u, x, y) {
     const g = INSIDE[u.u_see[1]];
     if (g) { const q = Math.min(x, C.PANEL.w - x); a = Math.min(a, 1 - Math.min(clamp((q - at(g.c, y)) * 0.88 - 1), clamp(y - g.top), clamp(g.foot - y))); }
     if (u.u_see[1] === 1 && y < WING.h - 2.7) a = Math.min(a, clamp(x + 0.5 - (WING.edge - WING.slope * y)));
+    const b = u.u_mapBounds;
+    if (b && (x < b[0] || y < b[1] || x >= b[2] || y >= b[3])) a = 1;
     for (let i = 0; i < 4; i++) if (u.u_soft[i] > 0) { const r = { x: u.u_win[i * 4], y: u.u_win[i * 4 + 1], w: u.u_win[i * 4 + 2], h: u.u_win[i * 4 + 3] }; a = Math.min(a, clamp(1 + out(r) / u.u_soft[i])); }
     if (u.u_see[2] > 0.5) a = Math.min(a, clamp((Math.hypot(x - G.cx, y - G.cy) - G.r + G.fade) / G.fade));
     if (u.u_cut[0] > 1.5) a = Math.min(a, clamp(1 + out(TOP) / W.fade), clamp(1 + out(LOW) / W.fade));
@@ -65,6 +68,7 @@ vec3 markTop(vec2 z) {
     float chrome = mix(0.96, 0.66, smoothstep(0.18, 0.76, y)) + 0.22 * exp(-pow((y - 0.22) / 0.22, 2.0)) + 0.14 * smoothstep(0.76, 1.0, y);
     return mix(c, min(vec3(0.88, 0.91, 0.96) * chrome, 1.0), max(max(lean.x, lean.y), max(up.x, up.y))) * rows;
 }
+${require('./mt_badge').shader}
 float markLow(vec2 p) {
     float s = p.x - ${f(k)} * (${f(GREY.y1)} - p.y), d = min(abs(s - ${f(GREY.x[0] + GREY.w / 2)}), min(abs(s - ${f(GREY.x[1] + GREY.w / 2)}), abs(s - ${f(GREY.x[2] + GREY.w / 2)})));
     float m = ${L.slice(1).reduce((q, b, i) => { const v = (e) => 'vec2(' + e.map(f).join(', ') + ')', t = `seg(p, ${v(L[i])}, ${v(b)})`; return q ? `min(${q}, ${t})` : t; }, '')};
@@ -72,7 +76,7 @@ float markLow(vec2 p) {
 }
 `, main: `    float my = p.y - (${at});
     if (abs(p.x - ${f(TOP_M.x)}) < 68.0 && abs(my) < 31.0) c = markTop(vec2(p.x - ${f(TOP_M.x)}, my));
-    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : vec3(0.205, 0.211, 0.219) * markLow(p);
+    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : (u_model.x > 0.5 ? modelMark(p) : vec3(0.205, 0.211, 0.219) * markLow(p));
 ` };
 };
 const inside = (k) => { const g = INSIDE[k], c = g.c, d = `(p.y - ${f(c.ey)})`; return `1.0 - min(clamp((q - ${f(c.ex)} - ${f(c.a)} * ${d} - ${f(c.b)} * sqrt(${d} * ${d} + ${f(c.r * c.r)})) * 0.88 - 1.0, 0.0, 1.0), min(clamp(p.y - ${f(g.top)}, 0.0, 1.0), clamp(${f(g.foot)} - p.y, 0.0, 1.0)))`; };
@@ -89,6 +93,7 @@ uniform float u_pic;
 uniform float u_bright;
 uniform vec3 u_base;
 uniform vec3 u_see;
+uniform vec4 u_mapBounds;
 uniform vec3 u_cut;
 uniform vec4 u_win[4];
 uniform vec4 u_soft;
@@ -105,6 +110,8 @@ ${marks().main}    float a = 1.0;
         float q = min(p.x, 1920.0 - p.x);
         a = u_see.y < 2.5 ? ${inside(2)} : ${inside(3)};
     } else if (u_see.y > 0.5 && p.y < ${f(WING.h - 2.7)}) a = clamp(p.x + 0.5 - (${f(WING.edge)} - ${f(WING.slope)} * p.y), 0.0, 1.0);
+    vec2 edge = min(p - u_mapBounds.xy, u_mapBounds.zw - p);
+    a = max(a, 1.0 - smoothstep(0.0, 6.0, min(edge.x, edge.y)));
     if (u_soft.x > 0.0) a = min(a, hole(p, u_win[0], u_soft.x));
     if (u_soft.y > 0.0) a = min(a, hole(p, u_win[1], u_soft.y));
     if (u_soft.z > 0.0) a = min(a, hole(p, u_win[2], u_soft.z));

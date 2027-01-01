@@ -194,7 +194,9 @@ class PictureOut extends ClusterOut {
     }
     /** A layer with the picture, over one of its places. */
     _under(name) {
-        const r = Back.PLACES[name], ref = this._add(name, this.cr.effect({ target: C.PANEL.target, klass: 'content', z: -900, x: r.x, y: r.y, w: r.w, h: r.h, visible: false, fs: Back.shader() }));
+        const r = Object.assign({}, Back.PLACES[name]);
+        if (name === 'footR' && this.tempFit) { r.x = 1544; r.w = C.PANEL.w - r.x; }
+        const ref = this._add(name, this.cr.effect({ target: C.PANEL.target, klass: 'content', z: -900, x: r.x, y: r.y, w: r.w, h: r.h, visible: false, fs: Back.shader() }));
         this.cr.uniform(ref, 'u_rect', [r.x, r.y, r.w, r.h]);
         this.cr.bind(ref, 'u_pics', this.refs['asset:pics']);
         this.cr.bind(ref, 'u_pics2', this.refs['asset:pics2']);
@@ -422,6 +424,10 @@ class PictureOut extends ClusterOut {
         const cr = this.cr, e = q.e;
         // (nothing drawn reaches BMW's bottom row, nor does a part's box)
         const pl = Object.assign({}, e.place), h = e.low ? pl.h : Math.min(pl.h, C.CAR.stripY - pl.y), r = Object.assign({}, e.rect, { h: e.rect.h * h / pl.h }), fs = onSheet(e, e.fs());
+        // Keep clear of the G22 gear bars ending at x=1542. Do not extend the BMW-only row.
+        if (this.tempFit && (e.name === 'barRight' || e.name === 'lowR')) {
+            pl.x = r.x = 1544; pl.w = r.w = C.PANEL.w - pl.x;
+        }
         pl.h = h;
         const off = this.at[e.name] = this._place(e.name); pl.x += off[0]; pl.y += off[1];
         const ref = this._add(e.name, cr.effect({ target: C.PANEL.target, klass: 'content', z: q.z, x: pl.x, y: pl.y, w: pl.w, h: pl.h, visible: false, fs }));
@@ -555,7 +561,7 @@ class PictureOut extends ClusterOut {
         const win = this.symbols ? [bg.u_badgeWin.concat(bg.u_fade[1]), bg.u_holdWin.concat(bg.u_fade[2]), bg.u_parkWin.concat(bg.u_fade[3]),
             [C.CAR.laneWindow.x, C.CAR.laneWindow.y, C.CAR.laneWindow.w, C.CAR.laneWindow.h, C.CAR.laneWindow.fade]].filter((w, i) => w[2] > 0 && !((road || Plus.has(this.theme)) && i === 0)) : [];
         const own = Plus.has(this.theme), u = Back.of({ tile: Back.TILES.indexOf(own ? { mplus: 'id8plus', m85: 'id85' }[this.theme] : !road ? 'id7' : view.uniforms.road.u_left[0] > 0.5 ? 'id8trip' : 'id8'), theme: this.theme, bright: Math.round(view.bright * 100) / 100, base: bg.u_base.map((v) => Math.round(v * 255) / 255),
-            mark: (!road && this.theme !== 'mplus') || view.show.mark !== false, open: this.holed, cut: car ? 'car' : bar ? 'bar' : 'none', win, sign: this.symbols && bg.u_fade[0] % 2 > 0.5, road: road || own });
+            style: view.show.badgeStyle, mark: (!road && this.theme !== 'mplus') || view.show.mark !== false, open: this.holed, cut: car ? 'car' : bar ? 'bar' : 'none', win, sign: this.symbols && bg.u_fade[0] % 2 > 0.5, road: road || own });
         this.back = u;
         // ID7's own bottom row has a ground of its own, beside BMW's gear
         if (strip && !this.refs.footL) { this._under('footL'); this._under('footR'); }

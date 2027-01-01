@@ -272,6 +272,7 @@ function drawId8(cv, x0, y0, k, m) {
     });
     // the grey M left out
     if (m.view.show.mark === false) { const M = Road.MARK, r = M.x + M.w, b = M.y + M.h; q([[M.x, M.y], [r, M.y], [r, b], [M.x, b]], '#000000'); }
+    else require('./mt_badge').draw(q, m.view.show.badgeStyle);
     // the cruise control's box
     const C8 = m.view.uniforms.cruise, BX = Road.BAR.box;
     if (C8 && C8.on) {
