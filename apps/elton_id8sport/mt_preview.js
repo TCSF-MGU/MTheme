@@ -24,6 +24,7 @@ const Sport = require('./mt_sport');
 const Map_ = require('./mt_map');
 const Drive = require('./mt_drive');
 const g22 = require('./mt_art_g22');
+const f97Art=require('./mt_art_f97');
 const { decode } = require('./mt_etc2');
 
 const hex2 = (v) => { const n = Math.max(0, Math.min(255, Math.round(v * 255))); return (n < 16 ? '0' : '') + n.toString(16); };
@@ -143,6 +144,51 @@ function* still(i) {
     if (i === 0) for (let j = 0; j < g22.tile[1] + g22.tile[2] + 3; j++) out.fill(0, (j * g22.w + g22.tile[0] - 3) * 4, (j + 1) * g22.w * 4);
     return (stills[i] = out);
 }
+/** Exact static F97 pose in the OAP preview, using the same ETC2 atlas as the instrument shader. */
+let lastF97=null;
+const f97Cache={};
+function* f97Pixels(kind){
+    if(f97Cache[kind])return f97Cache[kind];
+    const [w,h]=f97Art.dimensions[kind],out=Buffer.alloc(w*h*4),blocks=f97Art.blocks(kind);
+    for(let y=0;y<h;y+=16){const rows=Math.min(16,h-y);decode(blocks,w,h,{x:0,y,w,h:rows}).copy(out,y*w*4);yield;}
+    return (f97Cache[kind]=out);
+}
+function* f97Still(mask) {
+    mask=Math.max(0,Math.min(15,mask|0));
+    if(lastF97&&lastF97.mask===mask)return lastF97.px;
+    const w=f97Art.w,h=f97Art.h,out=Buffer.alloc(w*h*4),base=yield* f97Pixels('states');
+    function* over(src,sw,sx,sy,x,y,W,H,flip){
+        for(let iy=0;iy<H;iy++){
+            if(y+iy<0||y+iy>=h)continue;
+            for(let ix=0;ix<W;ix++){
+                if(x+ix<0||x+ix>=w)continue;
+                const a=((sy+iy)*sw+sx+(flip?W-1-ix:ix))*4,o=((y+iy)*w+x+ix)*4,inv=1-src[a+3]/255;
+                for(let c=0;c<4;c++)out[o+c]=Math.min(255,Math.round(src[a+c]+out[o+c]*inv));
+            }
+            if(iy%16===15)yield;
+        }
+    }
+    const side=mask&5?1:0;
+    function* door(i){
+        const key='d'+i,frame=mask&(1<<i)?15:0,rect=f97Art.positions[key][side],d=yield* f97Pixels(key);
+        const sw=f97Art.dimensions[key][0],cw=sw/4,ch=f97Art.dimensions[key][1]/8,j=side*16+frame;
+        yield* over(d,sw,(j%4)*cw,Math.floor(j/4)*ch,rect[0],rect[1],rect[2],rect[3],false);
+    }
+    yield* over(base,1024,side*512,mask?300:0,0,0,w,h,false);
+    if(mask){const order=side?[3,1,2,0]:[2,0,3,1];for(let i=0;i<4;i++)yield* door(order[i]);}
+    lastF97={mask,px:out};return out;
+}
+function* f97Preview(px,W,H,r,mask,off){
+    const src=yield* f97Still(mask),w=f97Art.w,h=f97Art.h,k=1.1328125,ax=169+(off?off[0]:0),ay=235+(off?off[1]:0);
+    for(let y=0;y<H;y++){
+        const sy=Math.floor((r.y+(y+.5)*r.h/H-ay)/k);if(sy<0||sy>=h)continue;
+        for(let x=0;x<W;x++){
+            const sx=Math.floor((r.x+(x+.5)*r.w/W-ax)/k);if(sx<0||sx>=w)continue;
+            const o=(y*W+x)*4,i=(sy*w+sx)*4,a=src[i+3]/255;
+            for(let c=0;c<3;c++)px[o+c]=Math.min(255,px[o+c]*(1-a)+src[i+c]);
+        } if(y%8===7)yield;
+    } return px;
+}
 /** What is in the left wing, page by page. */
 function wing8(cv, m, page, x0, y0, k, P, q, T) {
     const U = m.view.uniforms, R = U.road, tx = m.view.texts;
@@ -195,9 +241,10 @@ function wing8(cv, m, page, x0, y0, k, P, q, T) {
     }
     if (page === 'car') {
         // (as it stands, with the doors that are open: the driver's is the passenger's side seen from the other)
-        const r = Drive.BOX, at = Drive.PLACE, mask = U.word.mask || 0, back = mask === 1;
-        piece(cv, 'wing8', 'car' + mask, r, x0, y0, k, function* (W, H) {
-            const px = yield* Th.part('id8trip', r, W, H), src = yield* still(mask === 3 ? 3 : mask ? 1 : 0), n = Math.round(g22.w * W / r.w), h = Math.round(g22.h * H / r.h), ox = Math.round((at.x - r.x) * W / r.w), oy = Math.round((at.y - r.y) * H / r.h), S2 = g22.w / n;
+        const r = Drive.BOX, at = Drive.PLACE, mask = U.word.mask || 0, back = mask === 1, full=U.word.fullMask||0, useF97=m.view.show.vehicleModel==='f97lci';
+        piece(cv, 'wing8', (useF97?'f97'+full:'car'+mask), r, x0, y0, k, function* (W, H) {
+            const px=yield* Th.part('id8trip',r,W,H);if(useF97)return yield* f97Preview(px,W,H,r,full);
+            const src = yield* still(mask === 3 ? 3 : mask ? 1 : 0), n = Math.round(g22.w * W / r.w), h = Math.round(g22.h * H / r.h), ox = Math.round((at.x - r.x) * W / r.w), oy = Math.round((at.y - r.y) * H / r.h), S2 = g22.w / n;
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < n; x++) {
                     // the mean of the picture's px it covers (their colours are times their alpha already)
@@ -391,7 +438,7 @@ function plainId8(cv, x0, y0, k, m) {
 
 /** The miniature of the theme the model is of. */
 function draw(cv, x0, y0, k, m) {
-    if (m && m.view && (m.theme === 'mplus' || m.theme === 'm85')) return PlusView.draw(cv, x0, y0, k, m, { backdrop, piece, draw8, packed, still, hex });
+    if (m && m.view && (m.theme === 'mplus' || m.theme === 'm85')) return PlusView.draw(cv, x0, y0, k, m, { backdrop, piece, draw8, packed, still, f97Preview, hex });
     return m && m.theme === 'mroad' ? (images ? drawId8 : plainId8)(cv, x0, y0, k, m) : drawId7(cv, x0, y0, k, m);
 }
 

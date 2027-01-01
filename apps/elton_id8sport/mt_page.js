@@ -56,7 +56,7 @@ const TABS = [
     ['rpm', "转速"], ['shift', "换挡提示灯"], ['diag', "诊断"], ['about', "关于"],
 ];
 /** What is the same for every theme; each one's own settings: mt_own.js KEYS. */
-const LOOK_KEYS = ['clusterLang', 'badgeStyle', 'tempEdge', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'carMotion', 'powerMax', 'torqueMax'];
+const LOOK_KEYS = ['clusterLang', 'badgeStyle', 'tempEdge', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'vehicleModel', 'carMotion', 'powerMax', 'torqueMax'];
 const THEMES = Own.IDS;
 const RPM_KEYS = ['engineProfile', 'rpmMax', 'redline', 'warnBand', 'coldEngine', 'coldLimit', 'coldWarmC'];
 const SHIFT_KEYS = ['shiftLights', 'shiftStart', 'shiftPoint', 'shiftFlash', 'gearFlash', 'shiftStyle', 'shiftLead'];
@@ -111,7 +111,7 @@ class Page {
     item(k) { return this.ctx.settings.item ? this.ctx.settings.item(k) : null; }
     display(k) { return this.ctx.settings.display ? this.ctx.settings.display(k) : String(this.get(k)); }
     /** The version in app.json (the kit hands the manifest over as ctx.spec). */
-    version() { return ((this.ctx.spec && this.ctx.spec.version) || '') + ' · OEM-BADGE-V4'; }
+    version() { return ((this.ctx.spec && this.ctx.spec.version) || '') + ' · OEM-BADGE-V5 · F97-V2'; }
 
     /* ---------------- drawing ---------------- */
     render() {

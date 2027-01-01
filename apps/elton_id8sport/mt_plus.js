@@ -97,7 +97,7 @@ const HOSTS = {
     m85: Object.assign({}, HOST, { x: 480, y: 116, w: 960, h: 480, src_x: 64, src_y: 0, src_w: 960, src_h: 480, card_x: 960, card_top: 132, card_w: 460 }),
 };
 /** How far the layers that ID8 has too stand from their place there. */
-const PLACES = { mplus: { car: [498, 4], doors: [498, 4], cruise: [-428, 4] }, m85: { cruise: [-772, 30] } };
+const PLACES = { mplus: { car: [498, 4], doors: [498, 4], f97: [498, 4], cruise: [-428, 4] }, m85: { cruise: [-772, 30] } };
 /** The engine's bars: x of a bar's ends, the first one's row, the way to the next. */
 const BARS = { x0: 846, x1: 1104, y: 262, step: 70, cap: 17, icon: 792 };
 /** ID8.5's bottom row: the fuel and coolant bars, x of their ends, their row. */

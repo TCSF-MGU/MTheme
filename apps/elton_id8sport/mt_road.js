@@ -507,7 +507,7 @@ function sportPage(g, ctx) {
 function carState(t, doors, warned) {
     const d = doors || {}, m = d.mask || 0, lids = d.lids || [], hood = lids.some((k) => /bonnet|hood|heck.?front|front|^bn|BN$/i.test(k)), still = num(t.speed) && t.speed < 1;
     const open = m === 3 ? 'BOTH DOORS OPEN' : m === 1 ? 'DRIVER\'S DOOR OPEN' : m === 2 ? 'PASSENGER DOOR OPEN' : lids.length ? (hood && lids.length > 1 ? 'BOOT, BONNET OPEN' : hood ? 'BONNET OPEN' : 'BOOT OPEN') : '';
-    return { text: open || (still ? (warned ? 'CHECK MESSAGES' : 'ALL GOOD') : num(t.speed) ? 'DRIVE' : ''), alert: !!open || (still && !!warned), blink: !!open, mask: m, fresh: d.fresh === true, still };
+    return { text: open || (still ? (warned ? 'CHECK MESSAGES' : 'ALL GOOD') : num(t.speed) ? 'DRIVE' : ''), alert: !!open || (still && !!warned), blink: !!open, mask: m, fullMask: d.fullMask === undefined ? m : d.fullMask, fresh: d.fresh === true, still };
 }
 /** The word as a text; mt_picture.js brings it in once the car stands (level: how much of it is there). */
 const WORD = { color: [0.66, 0.88, 1], alert: [1, 0.66, 0.30] };

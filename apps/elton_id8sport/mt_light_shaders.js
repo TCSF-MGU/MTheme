@@ -256,6 +256,64 @@ void main() {
 ` + ONFLOOR + `    a *= u_show;
 ` + END;
 
+/** F97 LCI: approved V2 original MGU mesh render, exact separately depth-clipped door layers. */
+const F97Art = require('./mt_art_f97');
+const f97Rect = (i,side) => 'vec4('+F97Art.positions['d'+i][side].map(f).join(',')+')';
+const f97Cell = i => 'vec2('+[F97Art.dimensions['d'+i][0]/4,F97Art.dimensions['d'+i][1]/8].map(f).join(',')+')';
+const f97 = () => HEAD + FLOORS + `uniform sampler2D u_states;
+uniform sampler2D u_d0;
+uniform sampler2D u_d1;
+uniform sampler2D u_d2;
+uniform sampler2D u_d3;
+uniform sampler2D u_turn97;
+uniform sampler2D u_turn97b;
+uniform vec4 u_pose; // arrival, old view, new view, view transition
+uniform vec4 u_doors; // physical FL, FR, RL, RR
+vec4 onTop(vec4 bottom,vec4 top){return top+bottom*(1.0-top.a);}
+vec4 f97door(sampler2D tex,float frame,vec2 q,vec4 rect,vec2 cell,float side){
+    vec2 pt=q-rect.xy;
+    if(pt.x<.5||pt.y<.5||pt.x>rect.z-.5||pt.y>rect.w-.5)return vec4(0.);
+    float i=side*16.0+clamp(floor(frame+.5),0.,15.);
+    return texture2D(tex,(vec2(mod(i,4.),floor(i/4.))*cell+pt)/(cell*vec2(4.,8.)));
+}
+vec4 base(vec2 q,float side,float bare){return texture2D(u_states,(q+vec2(side*512.,bare*300.))/vec2(1024.,600.));}
+vec4 standing(vec2 q,float side) {
+    float opened=step(.01,max(max(u_doors.x,u_doors.y),max(u_doors.z,u_doors.w)));
+    vec4 c=base(q,side,opened);
+    if(opened<.5)return c;
+    vec4 l1=f97door(u_d0,u_doors.x,q,side<.5?${f97Rect(0,0)}:${f97Rect(0,1)},${f97Cell(0)},side);
+    vec4 r1=f97door(u_d1,u_doors.y,q,side<.5?${f97Rect(1,0)}:${f97Rect(1,1)},${f97Cell(1)},side);
+    vec4 l2=f97door(u_d2,u_doors.z,q,side<.5?${f97Rect(2,0)}:${f97Rect(2,1)},${f97Cell(2)},side);
+    vec4 r2=f97door(u_d3,u_doors.w,q,side<.5?${f97Rect(3,0)}:${f97Rect(3,1)},${f97Cell(3)},side);
+    if(side<.5){c=onTop(c,l2);c=onTop(c,l1);c=onTop(c,r2);c=onTop(c,r1);}
+    else {c=onTop(c,r2);c=onTop(c,r1);c=onTop(c,l2);c=onTop(c,l1);}
+    return c;
+}
+vec4 sequence(sampler2D tex,vec2 q,float frame,vec2 cell,vec2 dims,float cols){
+    vec2 pt=clamp(q*cell/vec2(512.,300.),vec2(.5),cell-vec2(.5));
+    return texture2D(tex,(vec2(mod(frame,cols),floor(frame/cols))*cell+pt)/dims);
+}
+void main(){
+` + P + `    float left=2100.*(1.-u_pose.x),v=1./(2100.-1350./2.);
+    float e=left>=1350.?1.-v*(2100.-left):v*left*left/(2.*1350.);
+    float scale=1.-.165*e,k=1.1328125*scale;
+    // G22's braking curve and the actual F97 front tyre contact point; no yaw during entry.
+    vec2 at=vec2(169.,235.)-vec2(500.,51.125)*e+vec2(354.46,274.97)*(1.-scale);
+    vec2 q=(p-at)/k;
+    float a0=1.-step(.5,abs(u_pose.y-1.)),a1=1.-step(.5,abs(u_pose.z-1.));
+    float turning=step(.5,abs(a0-a1))*(1.-step(.9999,u_pose.w));
+    vec4 c=vec4(0.);
+    if(q.x>.5&&q.y>.5&&q.x<511.5&&q.y<299.5){
+      if(left>.001)c=sequence(u_turn97b,q,floor(u_pose.x*47.+.5),vec2(320.,188.),vec2(1920.,1504.),6.);
+      else if(turning>.5&&u_pose.w<0.)c=standing(q,a0);
+      else if(turning>.5){
+        float t=u_pose.w*u_pose.w*(3.-2.*u_pose.w);
+        float i=floor(31.*(a0>.5?1.-t:t)+.5);
+        c=sequence(u_turn97,q,i,vec2(384.,224.),vec2(1920.,1568.),5.);
+      }else c=standing(q,a1);
+    }
+    float a=c.a*inBlock(p);vec3 col=c.a>0.?c.rgb/c.a:vec3(0.);
+` + END;
 /**
  * The song's page: over the wing, in the map's place and with its soft edges, the cover small and blurred (dimmer, so that the
  * texts stand out), and on it the cover itself with a thin edge and a shadow, and the bar of how far the song is (u_prog, under 0
@@ -507,4 +565,4 @@ void main() {
     vec3 col = a > 0.0 ? c * lit / a : vec3(0.0);
 ` + END;
 
-module.exports = { GLSL: { HEAD, END, P, OVER, FIGURE, SHAPES, f, c3 }, curtain, music7, SCALE, leave, bar, cruise, wing, music, sport, car, doors, tyres, figures, tach, numerals, mini, dots, sign };
+module.exports = { GLSL: { HEAD, END, P, OVER, FIGURE, SHAPES, f, c3 }, curtain, music7, SCALE, leave, bar, cruise, wing, music, sport, car, doors, f97, tyres, figures, tach, numerals, mini, dots, sign };
