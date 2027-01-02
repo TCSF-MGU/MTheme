@@ -248,7 +248,7 @@ function drawId8(cv, x0, y0, k, m) {
     if (!m || !m.view) return;
     const R = m.view.uniforms.road, tx = m.view.texts, page = m.view.show.map ? 'map' : m.view.show.music ? 'music' : m.view.show.car ? 'car' : m.view.show.sport ? 'sport' : R.u_left[0] < 0.5 ? 'indiv' : 'trip', name = page === 'indiv' ? 'id8' : 'id8trip';
     // (the rev band's numerals dim: the one at the pointer comes over them)
-    backdrop(cv, 'back8', name, x0, y0, k, { key: 'numerals '+m.view.show.badgeStyle+' '+m.view.show.mark, draw: function* (px, W, H, r) { if (!r.x) require('./mt_badge').paint(px,W,H,r,m.view.show.badgeStyle,m.view.show.mark!==false); if (r.x) for (let i = 0; i <= 8; i++) draw8(px, W, H, r, wide(numeralAt(i)), [0.36, 0.265, 0.265]); yield; return px; } });
+    backdrop(cv, 'back8', name, x0, y0, k, { key: 'numerals '+m.view.show.badgeSize+' '+m.view.show.badgeStyle+' '+m.view.show.mark, draw: function* (px, W, H, r) { if (!r.x) require('./mt_badge').paint(px,W,H,r,m.view.show.badgeStyle,m.view.show.mark!==false,false,m.view.show.badgeSize); if (r.x) for (let i = 0; i <= 8; i++) draw8(px, W, H, r, wide(numeralAt(i)), [0.36, 0.265, 0.265]); yield; return px; } });
     // (all images before the first slanted shape: after one the kit's recording for the renderer has them no more)
     // gear and speed
     // (the map's and the song's picture reaches beyond the wing's edge, which is at x 833 here: it lies under the figures, and theirs starts right of it)
@@ -408,7 +408,7 @@ function drawId7(cv, x0, y0, k, m) {
     const sc = m.sc, view = m.view, B = C.BRACKET;
     const rpmF = num(m.rpm) ? Math.max(0, Math.min(1, m.rpm / sc.max)) : -1;
     const warnF = sc.warn / sc.max, redF = sc.redline / sc.max;
-    const fill = m.get('revFill') || 'trail', own = pictured(m) && backdrop(cv, 'back7', 'id7blank', x0, y0, k, {key:'OEM '+m.view.show.badgeStyle,draw:function*(px,W,H,r){require('./mt_badge').paintTop(px,W,H,r,m.view.show.badgeStyle,102,true);yield;return px;}}), faces = own && figures7(cv, x0, y0, k, m);
+    const fill = m.get('revFill') || 'trail', own = pictured(m) && backdrop(cv, 'back7', 'id7blank', x0, y0, k, {key:'OEM '+m.view.show.badgeStyle+' '+m.view.show.badgeSize,draw:function*(px,W,H,r){require('./mt_badge').paintTop(px,W,H,r,m.view.show.badgeStyle,102,true,m.view.show.badgeSize);yield;return px;}}), faces = own && figures7(cv, x0, y0, k, m);
     const mu = view && view.uniforms.music && view.uniforms.music.art && view.uniforms.music.art.px ? view.uniforms.music : null;
     if (own && view.show.song7) noValues7(cv, x0, y0, k);
     if (mu) song7(cv, mu, x0, y0, k);

@@ -566,7 +566,7 @@ function bar8(input, ctx) {
     const { U, TX, show, bright, rgba, get, t } = ctx, kind = get('bar8') || 'mode', white = rgba([0.95, 0.96, 0.98], bright), soft = rgba([0.68, 0.71, 0.76], bright);
     show.bar = kind !== 'bmw';
     show.mark = get('mMark') !== false;
-    show.badgeStyle = get('badgeStyle') || 'grey';
+    show.badgeSize = get('badgeSize') || '100'; show.badgeStyle = get('badgeStyle') || 'grey';
     show.nativeRight = get('tempEdge') !== 'grid'; // OEM mode/temperature lie in the protected strip for all modern themes
     show.barNear = !show.nativeRight;
     if (show.nativeRight && !show.bar) show.strip = false;

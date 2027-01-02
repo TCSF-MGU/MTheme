@@ -31,7 +31,7 @@ function of(o) {
     const w = [], s = [];
     for (let i = 0; i < 4; i++) { const r = o.win && o.win[i]; w.push(...(r ? r.slice(0, 4) : [0, 0, 0, 0])); s.push(r ? Math.max(1, r[4]) : 0); }
     const h = HOSTS[o.theme] || HOST;
-    return { u_model: require('./mt_badge').code(o.style || 'grey'), u_mapBounds: [h.x,h.y,h.x+h.w,h.y+h.h], u_pic: [o.tile], u_bright: [o.bright], u_base: o.base.slice(0, 3), u_see: [o.mark ? 1 : 0, o.open ? OPEN[o.theme] || 1 : 0, o.sign ? 1 : 0], u_cut: [CUT[o.cut] || 0, o.road ? BAR8.right : W.bottom.x + W.bottom.w, o.road ? BAR8.y : W.bar.y], u_win: w, u_soft: s };
+    return { u_model: require('./mt_badge').code(o.style || 'grey',o.size), u_mapBounds: [h.x,h.y,h.x+h.w,h.y+h.h], u_pic: [o.tile], u_bright: [o.bright], u_base: o.base.slice(0, 3), u_see: [o.mark ? 1 : 0, o.open ? OPEN[o.theme] || 1 : 0, o.sign ? 1 : 0], u_cut: [CUT[o.cut] || 0, o.road ? BAR8.right : W.bottom.x + W.bottom.w, o.road ? BAR8.y : W.bar.y], u_win: w, u_soft: s };
 }
 function alpha(u, x, y) {
     const out = (r) => Math.max(r.x - x, x - r.x - r.w, r.y - y, y - r.y - r.h);
@@ -67,8 +67,8 @@ float markLow(vec2 p) {
 ${require('./mt_badge').shader}
 
 `, main: `    float my = p.y - (${at});
-    if (abs(p.x - ${f(TOP_M.x)}) < 68.0 && abs(my) < 31.0) c = (u_model.y < 0.5 && abs(u_pic-${f(Art.tiles.indexOf('id8plus'))})>0.5) ? vec3(0.205,0.211,0.219)*markLow(vec2(p.x-820.0,my+622.0)) : topBadge(vec2(p.x - ${f(TOP_M.x)}, my), abs(u_pic-${f(Art.tiles.indexOf('id8plus'))})>0.5);
-    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > ${f(M.x - 1.4)} && p.x < ${f(M.x + M.w + 1.4)} && p.y > ${f(M.y - 1.4)} && p.y < ${f(M.y + M.h + 1.4)}) c = u_see.x < 0.5 ? vec3(0.0) : (u_model.y > 0.5 ? modelMark(p) : vec3(0.205,0.211,0.219)*markLow(p));
+    if (abs(p.x - ${f(TOP_M.x)}) < 130.0 && abs(my) < 40.0) c = (u_model.y < 0.5 && abs(u_pic-${f(Art.tiles.indexOf('id8plus'))})>0.5) ? vec3(0.205,0.211,0.219)*markLow(vec2(140.0,622.0)+vec2(p.x-960.0,my)/u_model.w) : topBadge(vec2(p.x - ${f(TOP_M.x)}, my), abs(u_pic-${f(Art.tiles.indexOf('id8plus'))})>0.5);
+    if (u_pic > ${f(Art.tiles.indexOf('id8') - 0.5)} && u_pic < ${f(Art.tiles.indexOf('id8plus') + 0.5)} && p.x > 72.0 && p.x < 89.4+176.0*clamp(u_model.w,1.0,1.5) && p.y > 593.0-16.0*clamp(u_model.w-1.0,0.0,0.5)*2.0 && p.y < 651.0+9.0*clamp(u_model.w-1.0,0.0,0.5)*2.0) c = u_see.x < 0.5 ? vec3(0.0) : (u_model.y > 0.5 ? modelMark(p) : vec3(0.205,0.211,0.219)*markLow(vec2(140.0,622.0)+(p-vec2(140.0,622.0))/min(u_model.w,1.5)));
 ` };
 };
 const inside = (k) => { const g = INSIDE[k], c = g.c, d = `(p.y - ${f(c.ey)})`; return `1.0 - min(clamp((q - ${f(c.ex)} - ${f(c.a)} * ${d} - ${f(c.b)} * sqrt(${d} * ${d} + ${f(c.r * c.r)})) * 0.88 - 1.0, 0.0, 1.0), min(clamp(p.y - ${f(g.top)}, 0.0, 1.0), clamp(${f(g.foot)} - p.y, 0.0, 1.0)))`; };

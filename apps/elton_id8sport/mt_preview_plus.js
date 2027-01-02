@@ -32,9 +32,9 @@ function drawPlus(cv, x0, y0, k, m, H) {
     const dim = m.view.bright, py = [U.bandL.u_py[0], U.bandR.u_py[0]], cap = C.numeral.cap;
     // (all images first: after a slanted shape the kit's recording for the renderer has them no more)
     const page = S.page, map = page === 'map', e = plus ? C.thin : C.inner;
-    H.backdrop(cv, 'back' + name, name, x0, y0, k, { key: (map ? 'map ' : 'numerals ') + dim+' '+S.badgeStyle+' '+S.mark, draw: function* (px, W, h, r) {
-        if(plus && !r.x) require('./mt_badge').paint(px,W,h,r,S.badgeStyle,S.mark!==false);
-        require('./mt_badge').paintTop(px,W,h,r,S.badgeStyle,plus?80:58,!plus);
+    H.backdrop(cv, 'back' + name, name, x0, y0, k, { key: (map ? 'map ' : 'numerals ') + dim+' '+S.badgeSize+' '+S.badgeStyle+' '+S.mark, draw: function* (px, W, h, r) {
+        if(plus && !r.x) require('./mt_badge').paint(px,W,h,r,S.badgeStyle,S.mark!==false,false,S.badgeSize);
+        require('./mt_badge').paintTop(px,W,h,r,S.badgeStyle,plus?80:58,!plus,S.badgeSize);
         // (with the map the plates are not there: black between the bands)
         if (map) for (let y = 0; y < h; y++) { const Y = (y + 0.5) * 720 / h, l = Math.ceil((at(e, Y) + 3) * W / 960); if (Y > C.top + 5 && Y < C.bottom - 8 && l < W) for (let x = r.x ? 0 : l; x < (r.x ? W - l : W); x++) px[(y * W + x) * 4] = px[(y * W + x) * 4 + 1] = px[(y * W + x) * 4 + 2] = 0; }
         const u = r.x ? U.bandR : U.bandL, rows = plus ? C.rows : C.rows[r.x ? 1 : 0];

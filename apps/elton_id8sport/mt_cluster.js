@@ -166,7 +166,12 @@ class ClusterOut extends EventEmitter {
         });
         cr.on('refused', (op, ref, reason) => {
             const name = this.names[ref] || '';
-            this._err(op + (name ? ' ' + name : ''), reason);
+            if (cr !== this.cr) return;
+            if (this._gone(ref) && /^no such layer$/i.test(reason || '')) {
+                this.log.info('cluster-render: retired ref ' + ref + ' (' + op + ')');
+                return;
+            }
+            this._err(op + (name ? ' ' + name : '') + ' #' + ref, reason);
             if (/not supported on this car/.test(reason || '')) this.link = 'unsupported';
             // an effect layer, its sheet or a font the service would not make: the theme would be incomplete
             if ((op === 'layer' || op === 'bind' || op === 'asset' || op === 'uniform' || op === 'font') && name && !this._minor(name)) {
@@ -572,7 +577,7 @@ class ClusterOut extends EventEmitter {
         Object.keys(this.layerStates).forEach((k) => { const s = this.layerStates[k].state; counts[s] = (counts[s] || 0) + 1; });
         return {
             link: this.link, target: this.target, holder: this.holder, targetReason: this.targetReason,
-            quarantine: this.quarantine, layerError: this.layerError, errors: this.errors.slice(-6),
+            quarantine: this.quarantine, layerError: this.layerError, errors: this.errors.slice(-6), recentError: this.errors.length && this.now()-this.errors[this.errors.length-1].at < 6000 ? this.errors[this.errors.length-1] : null,
             features: this.features, budget: this.budget, layers: counts, shown: this.shown, preload: this.preload,
             refs: Object.keys(this.refs).length,
         };

@@ -56,7 +56,7 @@ const TABS = [
     ['rpm', "转速"], ['shift', "换挡提示灯"], ['diag', "诊断"], ['about', "关于"],
 ];
 /** What is the same for every theme; each one's own settings: mt_own.js KEYS. */
-const LOOK_KEYS = ['badgeStyle', 'clusterLang', 'tempEdge', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'carMotion', 'powerMax', 'torqueMax'];
+const LOOK_KEYS = ['badgeStyle', 'badgeSize', 'clusterLang', 'tempEdge', 'brightness', 'nightDim', 'nightLevel', 'blackLevel', 'clock24', 'tankLitres', 'speedCal', 'revFeel', 'frameRate', 'modeTurn', 'goodbye', 'carHold', 'carSymbols', 'bcMode', 'bcPeekSec', 'carMotion', 'powerMax', 'torqueMax'];
 const THEMES = Own.IDS;
 const RPM_KEYS = ['engineProfile', 'rpmMax', 'redline', 'warnBand', 'coldEngine', 'coldLimit', 'coldWarmC'];
 const SHIFT_KEYS = ['shiftLights', 'shiftStart', 'shiftPoint', 'shiftFlash', 'gearFlash', 'shiftStyle', 'shiftLead'];
@@ -501,7 +501,7 @@ class Page {
         this.button(cv, bx, by(3), bw, bh, off ? "应用已关闭" : "应用已开启", () => this.set('enabled', off), 'enabled', off ? 'warn' : '');
         // what the cluster does and why, with the service's own words: a photo of this page says what to fix
         const ty = bottom - 16, name = st ? M.THEMES[st.demo ? eng.lastTheme : st.theme] || '' : '';
-        const r = st && st.renderer, err = st && (st.reasonDetail || (r && (r.quarantine || r.layerError || ((r.errors || []).slice(-1)[0] || {}).reason)));
+        const r = st && st.renderer, err = st && (st.reasonDetail || (r && (r.quarantine || r.layerError || (r.recentError && (r.recentError.what + ' ' + r.recentError.reason)))));
         this.fit(cv, !st ? "服务未启动，请查看诊断" : st.showing ? name + " 正在显示" : "原厂仪表  ·  " + st.reasonText, CX + 4, ty - (err ? 20 : 0), CR - CX - 8, 18, st && st.showing ? COL.green : COL.text);
         if (err) this.fit(cv, String(err), CX + 4, ty, CR - CX - 8, 14, COL.red);
     }

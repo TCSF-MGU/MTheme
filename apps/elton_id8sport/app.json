@@ -2,7 +2,7 @@
   "id": "elton_id8sport",
   "title": "MTheme",
   "description": "Four digital cluster themes for BMW iDrive 7, ID7, ID8, ID8+ and ID8.5: tap the one you want on the cluster, or give each driving mode its own. Based on M Track — full credit to the original author markwwd.",
-  "version": "0.16.7",
+  "version": "0.16.8",
   "maxDiskUsage": 41943040,
   "vendor": "markwwd",
   "loggingId": "OAMT",
@@ -1854,6 +1854,13 @@
       "label": "BC 音乐 (ID8.5)",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "badgeSize",
+      "label": "车标大小",
+      "type": "choice",
+      "default": "100",
+      "options": [["75","75%"],["100","100%"],["125","125%"],["150","150%"],["175","175%"],["200","200%"]]
     },
     {
       "key": "clusterLang",

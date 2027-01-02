@@ -522,7 +522,7 @@ function build(input) {
     show.theme = input.theme === 'mroad' ? 'mroad' : 'mtrack';
     if (Plus.has(input.theme)) Plus.applyView(input, { U, TX, show, bright, pal, rgba, TEXT }); else Road.applyView(input, { U, TX, show, bright, pal, rgba });
     if (show.theme === 'mtrack') {
-        show.badgeStyle = get('badgeStyle') || 'grey';
+        show.badgeSize = get('badgeSize') || '100'; show.badgeStyle = get('badgeStyle') || 'grey';
         show.nativeRight = get('tempEdge') !== 'grid';
         if (show.nativeRight) ['mode', 'temp', 'tempUnit'].forEach((key) => { TX[key].text = ''; });
     }

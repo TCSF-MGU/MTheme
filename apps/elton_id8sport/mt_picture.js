@@ -568,7 +568,7 @@ class PictureOut extends ClusterOut {
         const win = this.symbols ? [bg.u_badgeWin.concat(bg.u_fade[1]), bg.u_holdWin.concat(bg.u_fade[2]), bg.u_parkWin.concat(bg.u_fade[3]),
             [C.CAR.laneWindow.x, C.CAR.laneWindow.y, C.CAR.laneWindow.w, C.CAR.laneWindow.h, C.CAR.laneWindow.fade]].filter((w, i) => w[2] > 0 && i !== 0) : [];
         const own = Plus.has(this.theme), u = Back.of({ tile: Back.TILES.indexOf(own ? { mplus: 'id8plus', m85: 'id85' }[this.theme] : !road ? 'id7' : view.uniforms.road.u_left[0] > 0.5 ? 'id8trip' : 'id8'), theme: this.theme, bright: Math.round(view.bright * 100) / 100, base: bg.u_base.map((v) => Math.round(v * 255) / 255),
-            style: view.show.badgeStyle, mark: (!road && this.theme !== 'mplus') || view.show.mark !== false, open: this.holed, cut: car ? 'car' : bar ? 'bar' : 'none', win, sign: this.symbols && bg.u_fade[0] % 2 > 0.5, road: road || own });
+            style: view.show.badgeStyle, size: view.show.badgeSize, mark: (!road && this.theme !== 'mplus') || view.show.mark !== false, open: this.holed, cut: car ? 'car' : bar ? 'bar' : 'none', win, sign: this.symbols && bg.u_fade[0] % 2 > 0.5, road: road || own });
         this.back = u;
         // ID7's own bottom row has a ground of its own, beside BMW's gear
         if (strip && !this.refs.footL) { this._under('footL'); this._under('footR'); }
